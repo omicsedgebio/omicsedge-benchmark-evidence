@@ -100,3 +100,18 @@ The headers of the ES3XW and J04SL VCFs are byte-identical for all three samples
 - HG004 `09e6aa48e1b4…`.
 
 They are DeepVariant-style headers with no command line or model-type line. The headers therefore cannot show which submission the shared HG002 file belongs to. **Decision:** both stay excluded from the HG002 pool (62 submissions), as already planned.
+
+## H3 pair in the same unit (run 51150869808)
+
+This run uses the same allele-level unit for both rates, query side, shared region. Development only (chr20, 4 callsets).
+
+| Callset | Truth-version flips (hap.py, allele level) | Engine flips (v4.2.1) | Engine / truth |
+|---|---|---|---|
+| K33QJ | 11 / 82,203 (0.013%) | 61 / 82,509 (0.074%) | 5.5 |
+| Y8QR8 | 36 / 79,417 (0.045%) | 140 / 79,754 (0.18%) | 3.9 |
+| 8H0ZB | 13 / 82,173 (0.016%) | 48 / 82,461 (0.058%) | 3.7 |
+| 32LOW | 22 / 82,472 (0.027%) | 50 / 82,732 (0.060%) | 2.3 |
+
+- Truth-version flips are almost unchanged by the unit: 0–2 per callset fall on split het-alt keys.
+- In all four callsets, engine flips exceed truth-version flips (2.3–5.5×).
+- This development reading points against H3. The H3 rule is unchanged, and the confirmatory run decides.

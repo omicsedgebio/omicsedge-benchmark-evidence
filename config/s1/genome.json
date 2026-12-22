@@ -1,0 +1,1566 @@
+{
+  "config_version": "0.1.0",
+  "study": "S1 benchmark verdict stability",
+  "stage": "pre-freeze",
+  "statement": "Genome-wide S1 config. chr20 is the development chromosome and is excluded from every confirmatory output. No non-chr20 output may be produced before the protocol freeze (protocol section 7).",
+  "assembly": "GRCh38",
+  "dev_contig": "chr20",
+  "contigs": [
+    "chr1",
+    "chr2",
+    "chr3",
+    "chr4",
+    "chr5",
+    "chr6",
+    "chr7",
+    "chr8",
+    "chr9",
+    "chr10",
+    "chr11",
+    "chr12",
+    "chr13",
+    "chr14",
+    "chr15",
+    "chr16",
+    "chr17",
+    "chr18",
+    "chr19",
+    "chr21",
+    "chr22"
+  ],
+  "reference": {
+    "fasta": {
+      "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GCA_000001405.15_GRCh38_no_alt_analysis_set.fasta.gz",
+      "md5": "3a3347eae0893f96ecf495d1c39e2284"
+    },
+    "fai": {
+      "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GCA_000001405.15_GRCh38_no_alt_analysis_set.fasta.gz.fai",
+      "md5": "5fddbc109c82980f9436aa5c21a57c61"
+    },
+    "gzi": {
+      "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/references/GRCh38/GCA_000001405.15_GRCh38_no_alt_analysis_set.fasta.gz.gzi",
+      "md5": "cfa1ee11b1ecb29f936578b27014fbe0"
+    },
+    "pin_source": "same pins as Atlas v1 Phase 2C (scripts/phase2/run_phase2c_actions.py)"
+  },
+  "contexts": {
+    "pin_source": "data/phase2/context_beds.tsv (Atlas v1, GIAB v3.6 GRCh38, official md5)",
+    "membership_rule": "overlap for each context; H1 NON_DIFFICULT requires full containment in notinalldifficultregions",
+    "beds": [
+      {
+        "context_id": "NON_DIFFICULT",
+        "catalog_name": "notinalldifficultregions",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/genome-stratifications/v3.6/GRCh38@all/Union/GRCh38_notinalldifficultregions.bed.gz",
+        "md5": "562ebfd3b3994ae50c3d162d96c66e94"
+      },
+      {
+        "context_id": "HOMOPOLYMER",
+        "catalog_name": "AllHomopolymers_ge7bp_imperfectge11bp_slop5",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/genome-stratifications/v3.6/GRCh38@all/LowComplexity/GRCh38_AllHomopolymers_ge7bp_imperfectge11bp_slop5.bed.gz",
+        "md5": "e4ff8193cf3a1f87b3f75b11d1bfc6d7"
+      },
+      {
+        "context_id": "TANDEM_REPEAT",
+        "catalog_name": "AllTandemRepeats",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/genome-stratifications/v3.6/GRCh38@all/LowComplexity/GRCh38_AllTandemRepeats.bed.gz",
+        "md5": "d27d2b4e43e46a724da4934333cf0367"
+      },
+      {
+        "context_id": "LOW_MAPPABILITY",
+        "catalog_name": "lowmappabilityall",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/genome-stratifications/v3.6/GRCh38@all/Mappability/GRCh38_lowmappabilityall.bed.gz",
+        "md5": "8a78766bb99abf1d25a5b307d49a0324"
+      },
+      {
+        "context_id": "SEGMENTAL_DUPLICATION",
+        "catalog_name": "segdups",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/genome-stratifications/v3.6/GRCh38@all/SegmentalDuplications/GRCh38_segdups.bed.gz",
+        "md5": "72ec3f7db18ef9318c64b1df271703fe"
+      }
+    ]
+  },
+  "engines": {
+    "aardvark": {
+      "version": "v1.3.0",
+      "url": "https://github.com/PacificBiosciences/aardvark/releases/download/v1.3.0/aardvark-v1.3.0-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "12943b0d8d371d59ee109195f2fe398a38533d60cc9e5b3e81e3be0f09c2c6c2",
+      "licence": "MIT",
+      "pin_source": "GitHub release asset digest (API), retrieved 2026-12-22",
+      "args": [
+        "compare",
+        "--preset",
+        "small",
+        "--threads",
+        "2"
+      ]
+    }
+  },
+  "source_record": {
+    "url": "https://data.nist.gov/rmm/records/mds2-2336",
+    "snapshot": "data/s1/source/nist_submission_files.tsv",
+    "retrieved": "2026-12-22"
+  },
+  "dry_run": {
+    "contigs": [
+      "chr20"
+    ],
+    "jobs": [
+      {
+        "sample": "HG002",
+        "submission_id": "K33QJ"
+      },
+      {
+        "sample": "HG003",
+        "submission_id": "K33QJ"
+      },
+      {
+        "sample": "HG004",
+        "submission_id": "K33QJ"
+      }
+    ]
+  },
+  "samples": {
+    "HG002": {
+      "truths": {
+        "v4.2.1": {
+          "vcf": {
+            "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+            "md5": null,
+            "sha256": "adb4d4a50048aa13353a06b84fcfcbca09a5d17525efaa4cea44f8822e81175c",
+            "bytes": 156252944
+          },
+          "tbi": {
+            "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi",
+            "md5": null,
+            "sha256": "23162712553413b10f88916c28bd1238deb703a7237be2910440773beea71894",
+            "bytes": 1657747
+          },
+          "bed": {
+            "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+            "md5": null,
+            "sha256": "fba9a57c36ec88e5d14ea3e259c8866c7935f4998d3ec0fa2d6c3962da5b5575",
+            "bytes": 11494021
+          },
+          "pin_note": "GIAB publishes no checksum file for v4.2.1 GRCh38; sha256 pinned from the files observed in pilot run 51114175675 (2026-12-22)."
+        },
+        "v5.0q": {
+          "vcf": {
+            "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/v5.0q/HG002_GRCh38_v5.0q_smvar.vcf.gz",
+            "md5": "c71acc71069bf7cd7f51eb8fb0c1a1ab"
+          },
+          "tbi": {
+            "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/v5.0q/HG002_GRCh38_v5.0q_smvar.vcf.gz.tbi",
+            "md5": "58cab2a06e29b74a5bdc190ead079083"
+          },
+          "bed": {
+            "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/v5.0q/HG002_GRCh38_v5.0q_smvar.benchmark.bed",
+            "md5": "3366858af85875cbb3c579412ffa4c56"
+          },
+          "pin_note": "md5 from GIAB v5.0q/checksum.md5. v5.0q is described by GIAB as a draft benchmark under active development."
+        }
+      },
+      "comparison": {
+        "order": [
+          "v4.2.1",
+          "v5.0q"
+        ],
+        "a": "v4.2.1",
+        "b": "v5.0q"
+      },
+      "submissions": [
+        {
+          "submission_id": "0GOOR",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/0GOOR/0GOOR_HG002.vcf.gz",
+          "size": 72204907,
+          "sha256": "f6f6f3e214cf6607d18d393e73168d79020b63308ccfd26fd64629cf4dfc0c9a",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/0GOOR/0GOOR_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "0O7FL",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/0O7FL/0O7FL_HG002.vcf.gz",
+          "size": 66075853,
+          "sha256": "4d27fd2d5d678f5e6619304107db0ca87c1833d5465dfce30bcff42ec2dcbf80",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/0O7FL/0O7FL_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "13678",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/13678/13678_HG002.vcf.gz",
+          "size": 173331920,
+          "sha256": "addd15cdfb570dcf9caa006c35d65822324208fe16ae29d53f2d6c5c4ba63a89",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/13678/13678_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "23O09",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/23O09/23O09_HG002.vcf.gz",
+          "size": 214103606,
+          "sha256": "708cc992a5fe744a583b0f881d3264d8676e32c6d5d1ea43902a8f995b7df586",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/23O09/23O09_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "2OT9Q",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/2OT9Q/2OT9Q_HG002.vcf.gz",
+          "size": 87763478,
+          "sha256": "15dff10518e6a9b348553673f5ba3a6b95f6b13034c64ede4d6b09d892822770",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/2OT9Q/2OT9Q_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "32LOW",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/32LOW/32LOW_HG002.vcf.gz",
+          "size": 79811777,
+          "sha256": "f9bf6052d1bc1e59ba0eb2a4ce9b57aa1488d655b14e79f837dfca69f7cfe9e9",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/32LOW/32LOW_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "4GKR1",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/4GKR1/4GKR1_HG002.vcf.gz",
+          "size": 155501766,
+          "sha256": "d4766e8cd24f7867e38af598ab5b42c1318bbe483f75afdb3ec5318630cd97c9",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/4GKR1/4GKR1_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "4HL0B",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/4HL0B/4HL0B_HG002.vcf.gz",
+          "size": 423460626,
+          "sha256": "85615d6baa407a853e537897308794540ab47c373431d7885fdcc88a9f07a3cb",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/4HL0B/4HL0B_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "60Z59",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/60Z59/60Z59_HG002.vcf.gz",
+          "size": 78449784,
+          "sha256": "31985203393e4795f17ad090850d1d06cba37935bafca2d78c1eebb769421e82",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/60Z59/60Z59_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "61YRJ",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/61YRJ/61YRJ_HG002.vcf.gz",
+          "size": 66015071,
+          "sha256": "3816c9bd7babfcefe5d4ac63bb734709cda5d5b0c07a9d205a46f5c7528b7431",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/61YRJ/61YRJ_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "7NJ5C",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/7NJ5C/7NJ5C_HG002.vcf.gz",
+          "size": 84900244,
+          "sha256": "256ad47fbf6c2ee0ac91ccb57986df9ceed3860a6da5f69a3826b991b96864eb",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/7NJ5C/7NJ5C_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "7RR8Z",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/7RR8Z/7RR8Z_HG002.vcf.gz",
+          "size": 88729737,
+          "sha256": "468273934768bbc7f1562e1a37bb3c788e5a48b56ffa9988bf9b8e4810a688f8",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/7RR8Z/7RR8Z_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "8H0ZB",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/8H0ZB/8H0ZB_HG002.vcf.gz",
+          "size": 122864701,
+          "sha256": "939df9cd7fd972c35b2a6752250f48b8b34527c8013b5af49cb3695fb430f33e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/8H0ZB/8H0ZB_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "9DGOR",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/9DGOR/9DGOR_HG002.vcf.gz",
+          "size": 76992880,
+          "sha256": "8e7eec1261507c622a91adaa8f644f6061dc6dfd243c4f2362ffbd97c01d7ec0",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/9DGOR/9DGOR_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "ASJT6",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ASJT6/ASJT6_HG002.vcf.gz",
+          "size": 389437815,
+          "sha256": "a8721f7a0245d407eab3a2c0659303fd46c82d20ab94ee51b9b8da10603e3282",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ASJT6/ASJT6_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "B1S5A",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/B1S5A/B1S5A_HG002.vcf.gz",
+          "size": 93536918,
+          "sha256": "d591ca2153f8315de6aef572c1d2d2d93943cff6b74de6df2c9437831dd23ea2",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/B1S5A/B1S5A_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "BARQS",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/BARQS/BARQS_HG002.vcf.gz",
+          "size": 59323236,
+          "sha256": "d20b2e2fd84e692f0eb09890637ea14c61102969340e46ad566c9bbe62ea59cd",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/BARQS/BARQS_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "BSODP",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/BSODP/BSODP_HG002.vcf.gz",
+          "size": 132650104,
+          "sha256": "225bf711e25d211607d9d87d59293ce994a5af00e1d4888dbcaf39df7c871d96",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/BSODP/BSODP_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "C6JUX",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/C6JUX/C6JUX_HG002.vcf.gz",
+          "size": 87363199,
+          "sha256": "9d63ac7539be35f834d3414368012559c6c6487f53137b12962e0dec847e585a",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/C6JUX/C6JUX_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "CN36L",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/CN36L/CN36L_HG002.vcf.gz",
+          "size": 85469461,
+          "sha256": "2096606d137ddb374e075ae20cb9bf4d010ac2949daae353381ed9f6c9fa9b1d",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/CN36L/CN36L_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "CZA1Y",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/CZA1Y/CZA1Y_HG002.vcf.gz",
+          "size": 284912392,
+          "sha256": "61ce6aa82ca93b714753285257d5b6b4d73dfb3c8ef626663c2a580f891a1c18",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/CZA1Y/CZA1Y_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "EIUT6",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/EIUT6/EIUT6_HG002.vcf.gz",
+          "size": 392165578,
+          "sha256": "ec44ed4fe09305b44fb46c736a9a9117d57a3fbaa8b08400a47853123dc56b0a",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/EIUT6/EIUT6_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "FFFGB",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/FFFGB/FFFGB_HG002.vcf.gz",
+          "size": 81634741,
+          "sha256": "60c74cd3335ced3c40343ad5920ea282b4cafe20570646f6fe7cde20139b3850",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/FFFGB/FFFGB_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "H9OJ3",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/H9OJ3/H9OJ3_HG002.vcf.gz",
+          "size": 444579152,
+          "sha256": "9e9854d1d924b021afb872d915ed5a369cbca390783941ca1c1e63b758b918d0",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/H9OJ3/H9OJ3_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "HB8P3",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/HB8P3/HB8P3_HG002.vcf.gz",
+          "size": 156274413,
+          "sha256": "759ba6144f10458660f71760b118ec80670bbb02ae3a13b80e3128be21e85a98",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/HB8P3/HB8P3_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "HF8CT",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/HF8CT/HF8CT_HG002.vcf.gz",
+          "size": 86660064,
+          "sha256": "b53390be4c65fd0c26793a925f7b60386d9e34f502aa33880605ee00abdb0208",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/HF8CT/HF8CT_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "IA789",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/IA789/IA789_HG002.vcf.gz",
+          "size": 121317315,
+          "sha256": "8d144e6c6657eb5aec9ed8fa70675d93877eb1473f06b45a69668ab4d9e0add5",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/IA789/IA789_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "ISKOS",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ISKOS/ISKOS_HG002.vcf.gz",
+          "size": 215489950,
+          "sha256": "ec8f484a9d5464ec61a12a8ff066ac2bdc297e6e6ef5241ea01a46a6ab135811",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ISKOS/ISKOS_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "JBBK0",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/JBBK0/JBBK0_HG002.vcf.gz",
+          "size": 97295320,
+          "sha256": "cb350eaa912a9bee248cd53e3bc6930727dfb77fdee72e652110eab19f8b415a",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/JBBK0/JBBK0_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "JIPSI",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/JIPSI/JIPSI_HG002.vcf.gz",
+          "size": 105444988,
+          "sha256": "7d7fd54de853cdbb3b5788a191c057c202596f3e9d9dcb7cf877a50de1a8c76d",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/JIPSI/JIPSI_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "K33QJ",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/K33QJ/K33QJ_HG002.vcf.gz",
+          "size": 133491816,
+          "sha256": "e89c25803c1d1b219382f968d401d327d311c844ff085ca2f4515b25d15e0531",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/K33QJ/K33QJ_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "K4GT3",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/K4GT3/K4GT3_HG002.vcf.gz",
+          "size": 104932475,
+          "sha256": "d5b0936e0564076fda4948471466f647da23a993695cd7a41d41197c44e68dbf",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/K4GT3/K4GT3_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "KFA0T",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KFA0T/KFA0T_HG002.vcf.gz",
+          "size": 179783225,
+          "sha256": "835c099c2de57e5d66f04ca68d91083264699a641a30448bbac0c52bd0166fe0",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KFA0T/KFA0T_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "KPXT2",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KPXT2/KPXT2_HG002.vcf.gz",
+          "size": 85080071,
+          "sha256": "61a319dd6cdd1ec66ff8078850226ca99edc5ce5d06dcb3667ed81234e0f244e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KPXT2/KPXT2_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "KXBR8",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KXBR8/KXBR8_HG002.vcf.gz",
+          "size": 329485549,
+          "sha256": "11039888c0d2346ded6b15758ea963e0c652a7442db54ce9f7734ae49e7847d8",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KXBR8/KXBR8_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "LR1FD",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/LR1FD/LR1FD_HG002.vcf.gz",
+          "size": 97850289,
+          "sha256": "c1d12152bf145583cbba70ebec6bf78195db3d25715f7ba62ae9b0221b3e08a5",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/LR1FD/LR1FD_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "M9KLP",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/M9KLP/M9KLP_HG002.vcf.gz",
+          "size": 75591335,
+          "sha256": "fea81e9a43456286788ff14ce61fb74af646c6efca87e0bde4ea9eec3f860716",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/M9KLP/M9KLP_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "MECML",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/MECML/MECML_HG002.vcf.gz",
+          "size": 156506503,
+          "sha256": "903206c1258e894f1f5658997c0054d5657a00adfdaee86715b7a880fe558003",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/MECML/MECML_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "MT57N",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/MT57N/MT57N_HG002.vcf.gz",
+          "size": 89549847,
+          "sha256": "33ea919802da2ae0c61fea7297186608cadc46843abe14efa4e7639ae7706428",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/MT57N/MT57N_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "NFT0L",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/NFT0L/NFT0L_HG002.vcf.gz",
+          "size": 216611422,
+          "sha256": "6fe547036f1277f7c2423ab2c1049ffac56602001d8b7fbad95f086a2bd649f9",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/NFT0L/NFT0L_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "NWQ6Y",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/NWQ6Y/NWQ6Y_HG002.vcf.gz",
+          "size": 136690649,
+          "sha256": "729d2c6be573bc9822c6bc25ead2ec17d0c23265b294f73dc8779f2fe33118a8",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/NWQ6Y/NWQ6Y_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "PGXA4",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/PGXA4/PGXA4_HG002.vcf.gz",
+          "size": 137487246,
+          "sha256": "bcb9e304922e256ae08fda2b4c135ab156163f59a5cba8669cf8ad1b3845dd9e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/PGXA4/PGXA4_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "QUE7Q",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/QUE7Q/QUE7Q_HG002.vcf.gz",
+          "size": 163843925,
+          "sha256": "4781dfa8cb6efe5aadd3599a6d0749300b5b038a2c7e9c245fde2aa81518c458",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/QUE7Q/QUE7Q_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "R9CXN",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/R9CXN/R9CXN_HG002.vcf.gz",
+          "size": 87133762,
+          "sha256": "fbd29bd6987071e1a1ae6bf9ea43ecbf6203a94b3ac10d71884671a41cf1245e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/R9CXN/R9CXN_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "RU88N",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/RU88N/RU88N_HG002.vcf.gz",
+          "size": 90010830,
+          "sha256": "1f3bf0f4640787fa0355b5e2a44e63c073196fc59d3c75a178ac636748685cbc",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/RU88N/RU88N_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "S7K7S",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/S7K7S/S7K7S_HG002.vcf.gz",
+          "size": 402376842,
+          "sha256": "edadcec329138e52ff81194cba045359fe2a6ebc523e67692d46a904cae46b15",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/S7K7S/S7K7S_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "SEX9X",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/SEX9X/SEX9X_HG002.vcf.gz",
+          "size": 248546521,
+          "sha256": "391c4866e0443f6cc659c1c18bc628fed2842255a8475fa8b94fff6fe16f05c1",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/SEX9X/SEX9X_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "TG5TE",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/TG5TE/TG5TE_HG002.vcf.gz",
+          "size": 87944686,
+          "sha256": "aab321eca2db82606d6bdf3fdef53aaec6d7ff3e5f4899098f04eac60be013fc",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/TG5TE/TG5TE_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "TZMTX",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/TZMTX/TZMTX_HG002.vcf.gz",
+          "size": 120781758,
+          "sha256": "a7512f4ba3a3324a1a2e5a5ef727960b06d30b81e9e13c897c57b0bc3bbcec7b",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/TZMTX/TZMTX_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "UYMUW",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/UYMUW/UYMUW_HG002.vcf.gz",
+          "size": 189441497,
+          "sha256": "548f85a18cb75ccfbe9899177abd16d906f01ceca70e5678fdc5e6935bad53d9",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/UYMUW/UYMUW_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "VES2R",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/VES2R/VES2R_HG002.vcf.gz",
+          "size": 85962279,
+          "sha256": "e0a6a84566feb45d227477fe8c72e181b32319211ed4db26162539bb0ad3f605",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/VES2R/VES2R_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "W607K",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/W607K/W607K_HG002.vcf.gz",
+          "size": 322480685,
+          "sha256": "3edcd221d1394f139217005ce251921dca5646828fba535443df4f71d467ddb9",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/W607K/W607K_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "W91C1",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/W91C1/W91C1_HG002.vcf.gz",
+          "size": 306889719,
+          "sha256": "b6f5733ea1e3d8682b83ac85c7a6cf209ac73a523657a1903e90cb94a49ea4fc",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/W91C1/W91C1_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "WGQ43",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/WGQ43/WGQ43_HG002.vcf.gz",
+          "size": 27997355,
+          "sha256": "56c31fa3372c289d1d7e1312da3086499d5e7bd865fb1d0b4896279c02749c0c",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/WGQ43/WGQ43_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "WX8VK",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/WX8VK/WX8VK_HG002.vcf.gz",
+          "size": 305513765,
+          "sha256": "43e3922ad3cefed94eed9e54549e692933cdfffad4e62cf67e81d931976a6371",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/WX8VK/WX8VK_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "XC97E",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/XC97E/XC97E_HG002.vcf.gz",
+          "size": 89774861,
+          "sha256": "dbf4fcd9a4a7a9ed7395c28041c23de3cd7c4428b33b2e5de7fee4ba03745209",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/XC97E/XC97E_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "XV7ZN",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/XV7ZN/XV7ZN_HG002.vcf.gz",
+          "size": 49965579,
+          "sha256": "25c940fb679bfe4f9bf81d21d4b0f7050ace3419672db2080fdb89c365ac1bb8",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/XV7ZN/XV7ZN_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "Y8QR8",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/Y8QR8/Y8QR8_HG002.vcf.gz",
+          "size": 50480962,
+          "sha256": "7ff392fa1835dcd056196806c840246e3933610978f6c12309716c35459788c4",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/Y8QR8/Y8QR8_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "YBE9U",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YBE9U/YBE9U_HG002.vcf.gz",
+          "size": 286288187,
+          "sha256": "a54b6b90b1f50440a1b61257f4eeff9aa54981aceb54e8586d50581cc50fb11c",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YBE9U/YBE9U_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "YGOTK",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YGOTK/YGOTK_HG002.vcf.gz",
+          "size": 27551281,
+          "sha256": "35d4e688729c9da27ed1f9176c9ba92adc81de08476af7ecb92075f3eb8024f8",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YGOTK/YGOTK_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "YJN61",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YJN61/YJN61_HG002.vcf.gz",
+          "size": 77319766,
+          "sha256": "c6f249437cc5b78c75df298e70a276fc3f882c60f70668f803dbbb2d7fc4c320",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YJN61/YJN61_HG002.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "YUI27",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YUI27/YUI27_HG002.vcf.gz",
+          "size": 232445394,
+          "sha256": "d4f66076e683343a5f6b1adf0a7622f229cf177e5907cf34410048f4c6236f22",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YUI27/YUI27_HG002.vcf.gz.sha256"
+        }
+      ],
+      "excluded": [
+        {
+          "submission_id": "ES3XW",
+          "reason": "EXCLUDED_ARCHIVE_INTEGRITY"
+        },
+        {
+          "submission_id": "J04SL",
+          "reason": "EXCLUDED_ARCHIVE_INTEGRITY"
+        }
+      ]
+    },
+    "HG003": {
+      "truths": {
+        "v4.2.1": {
+          "vcf": {
+            "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG003_NA24149_father/NISTv4.2.1/GRCh38/HG003_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+            "md5": null,
+            "sha256": null
+          },
+          "tbi": {
+            "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG003_NA24149_father/NISTv4.2.1/GRCh38/HG003_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi",
+            "md5": null,
+            "sha256": null
+          },
+          "bed": {
+            "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG003_NA24149_father/NISTv4.2.1/GRCh38/HG003_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+            "md5": null,
+            "sha256": null
+          },
+          "pin_note": "GIAB publishes no checksum file for v4.2.1 GRCh38; sha256 to be pinned from the genome-wide dry run (chr20 only) before freeze."
+        }
+      },
+      "comparison": null,
+      "submissions": [
+        {
+          "submission_id": "0GOOR",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/0GOOR/0GOOR_HG003.vcf.gz",
+          "size": 71828751,
+          "sha256": "f4f3ff973a7ca85eb77693ca40f96a099217cb5d3e673ddca60343c327043b99",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/0GOOR/0GOOR_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "0O7FL",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/0O7FL/0O7FL_HG003.vcf.gz",
+          "size": 60545757,
+          "sha256": "313b1d0e1e11ee9fcff834d572b8bacc01cfdce10e8b2acb44430360c72c79bd",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/0O7FL/0O7FL_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "13678",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/13678/13678_HG003.vcf.gz",
+          "size": 175615498,
+          "sha256": "f14a7d938c549c9445ecfe3244557c02ac964dac1bf33a086a55d5a631d41fe0",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/13678/13678_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "23O09",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/23O09/23O09_HG003.vcf.gz",
+          "size": 212353134,
+          "sha256": "ed70e3117edd88bbc7c49c5290889af4f556fba84931aa396ee24a4f5a65d555",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/23O09/23O09_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "2OT9Q",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/2OT9Q/2OT9Q_HG003.vcf.gz",
+          "size": 87233604,
+          "sha256": "9e638d3baf0181bf991a64f2f1fdc04c3fff70e73cf9415ea636680b8a78d338",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/2OT9Q/2OT9Q_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "32LOW",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/32LOW/32LOW_HG003.vcf.gz",
+          "size": 79466761,
+          "sha256": "b2d2af479c10a1e89b62c1305976bfe1f18aafa3fb11911e3979bb7e05f87838",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/32LOW/32LOW_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "4GKR1",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/4GKR1/4GKR1_HG003.vcf.gz",
+          "size": 154868219,
+          "sha256": "e49f2edf02b8cd1ebc5447262a8c28507ae5c3aa7e3234a5cb33c2d903771cf7",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/4GKR1/4GKR1_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "4HL0B",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/4HL0B/4HL0B_HG003.vcf.gz",
+          "size": 422381613,
+          "sha256": "ed5f7702ea16c1e8b63dd1eed697fa87fce6419bd4d5abc912ab3fdf611d8e0f",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/4HL0B/4HL0B_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "60Z59",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/60Z59/60Z59_HG003.vcf.gz",
+          "size": 78137342,
+          "sha256": "c4384b734ae7f54ceedc3c5e5b52ef4b4805cba8dcc70079a5dcf412010ab44a",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/60Z59/60Z59_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "61YRJ",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/61YRJ/61YRJ_HG003.vcf.gz",
+          "size": 64491169,
+          "sha256": "65492c546eae47936c7e916707eff29efc210faea5995c1da419ffe5c397eac9",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/61YRJ/61YRJ_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "7NJ5C",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/7NJ5C/7NJ5C_HG003.vcf.gz",
+          "size": 84541367,
+          "sha256": "9a1ed67435132182d20ded0a77c848d4d3865a2b6f878e218894d0f7f4230f8e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/7NJ5C/7NJ5C_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "7RR8Z",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/7RR8Z/7RR8Z_HG003.vcf.gz",
+          "size": 88122403,
+          "sha256": "fd96a4e127be0f4dee063745c0074377d24710f34247c341112a20ef741bcc31",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/7RR8Z/7RR8Z_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "8H0ZB",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/8H0ZB/8H0ZB_HG003.vcf.gz",
+          "size": 122315528,
+          "sha256": "b463c1b903b8899ab75164fee7c7bbca73278b677b28df323bb2e0d8c4752730",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/8H0ZB/8H0ZB_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "9DGOR",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/9DGOR/9DGOR_HG003.vcf.gz",
+          "size": 76018148,
+          "sha256": "016e37e961792c138e216aaa9a3833b9bb80d6e9db29d58d089857de03ed89d1",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/9DGOR/9DGOR_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "ASJT6",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ASJT6/ASJT6_HG003.vcf.gz",
+          "size": 386512832,
+          "sha256": "a08fdaa176874ac033cf6bee642a48830f11c8c409a5c59bfffae12f577fa6b0",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ASJT6/ASJT6_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "B1S5A",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/B1S5A/B1S5A_HG003.vcf.gz",
+          "size": 92893203,
+          "sha256": "468a2174ddef79c453f5b7836b10ca8bc23fed05b4452f536c163f7e04252e94",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/B1S5A/B1S5A_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "BARQS",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/BARQS/BARQS_HG003.vcf.gz",
+          "size": 59034076,
+          "sha256": "c0bb7fa8f173b87854df487166c5b51657d07e0eac06335cea833e7c79a0309c",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/BARQS/BARQS_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "BSODP",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/BSODP/BSODP_HG003.vcf.gz",
+          "size": 132437569,
+          "sha256": "76e1e001abadd7d8e5e987ecefbe12d5fa01c367a4d0fa4e4ede27814af1b48e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/BSODP/BSODP_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "C6JUX",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/C6JUX/C6JUX_HG003.vcf.gz",
+          "size": 86468638,
+          "sha256": "f11268b75d4976814a59b6e612c5a07428e1e47cb0c180a1dfa784dbdaf4a8d2",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/C6JUX/C6JUX_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "CN36L",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/CN36L/CN36L_HG003.vcf.gz",
+          "size": 84405938,
+          "sha256": "2963f4b6b14f9c87470cc72daab99ec6b4e25689da5cf03c6c49471e44cd66bf",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/CN36L/CN36L_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "CZA1Y",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/CZA1Y/CZA1Y_HG003.vcf.gz",
+          "size": 283158247,
+          "sha256": "0d11826567d240190c815ba637c67b7c9f5261cfeeb88cd4262a1bf0c930fb97",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/CZA1Y/CZA1Y_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "EIUT6",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/EIUT6/EIUT6_HG003.vcf.gz",
+          "size": 389278882,
+          "sha256": "c8c4ae3494f7de854c64f2d65b072cad30a646bf416a7a94d8e83030f248179e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/EIUT6/EIUT6_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "ES3XW",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ES3XW/ES3XW_HG003.vcf.gz",
+          "size": 132746008,
+          "sha256": "31188b3bae1aa6c2d0e254f6d2c3aba7d0aadbab7a7c5de71f0d07880e9fbae0",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ES3XW/ES3XW_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "FFFGB",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/FFFGB/FFFGB_HG003.vcf.gz",
+          "size": 81015553,
+          "sha256": "d34ed79674c2710d5475f07e0d929efe1971fb192dcd3be962e1820b706c0f87",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/FFFGB/FFFGB_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "H9OJ3",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/H9OJ3/H9OJ3_HG003.vcf.gz",
+          "size": 394426180,
+          "sha256": "7a85459f9a4141be6fbc7d63ce5d7a34447aecef481eb11c6a10b3d521c89b72",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/H9OJ3/H9OJ3_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "HB8P3",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/HB8P3/HB8P3_HG003.vcf.gz",
+          "size": 155466622,
+          "sha256": "194c7af5594025b7c8727fd4efa091fe95cdc68be2ead727dd9ab76192d67e1a",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/HB8P3/HB8P3_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "HF8CT",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/HF8CT/HF8CT_HG003.vcf.gz",
+          "size": 85817196,
+          "sha256": "b0971274d332b63f7eeaf9da1ac1aecf6b82ffbb3c573a373a507d9fa28b9b90",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/HF8CT/HF8CT_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "IA789",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/IA789/IA789_HG003.vcf.gz",
+          "size": 124874241,
+          "sha256": "19bbfb67d6c886d4f1ea249a48e48befc38ec07d25bd437bb5c4516320297c26",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/IA789/IA789_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "ISKOS",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ISKOS/ISKOS_HG003.vcf.gz",
+          "size": 214815590,
+          "sha256": "590f54f97110127f2f06d8214e8b17ed9c190881db272e11cfe89a9216308cc7",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ISKOS/ISKOS_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "J04SL",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/J04SL/J04SL_HG003.vcf.gz",
+          "size": 93153512,
+          "sha256": "e8e8f8c9e19cf3f962d43995f6f1a629305c87bbc732551a5aff023b0c8940af",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/J04SL/J04SL_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "JBBK0",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/JBBK0/JBBK0_HG003.vcf.gz",
+          "size": 96842582,
+          "sha256": "d3449829253f497cc021f555fa16ba0a844dc33e705055dc5741fde4f32df663",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/JBBK0/JBBK0_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "JIPSI",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/JIPSI/JIPSI_HG003.vcf.gz",
+          "size": 107829247,
+          "sha256": "b8e31fa00718bd374ea8b37cf4556bc98e7f53e1d30864bbeafd589550ba3c8a",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/JIPSI/JIPSI_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "K33QJ",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/K33QJ/K33QJ_HG003.vcf.gz",
+          "size": 133378367,
+          "sha256": "bcd0ef949a52ce7376c9df73eef70510e87baa5228e7b8e9b40ee4269cc60334",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/K33QJ/K33QJ_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "K4GT3",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/K4GT3/K4GT3_HG003.vcf.gz",
+          "size": 104382821,
+          "sha256": "2d1a5eb15aace31a60c47df82709c4e09816ddae084afa5265225883e0cedf0b",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/K4GT3/K4GT3_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "KFA0T",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KFA0T/KFA0T_HG003.vcf.gz",
+          "size": 179202273,
+          "sha256": "bc2b4fcf18147b3d9988c5159cef86cb55cbf82ec26e557eed2120dd684f03e5",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KFA0T/KFA0T_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "KPXT2",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KPXT2/KPXT2_HG003.vcf.gz",
+          "size": 83920860,
+          "sha256": "27b323a838c38332f8b9b956023c485b998eee68cf3bd76d45af5ca04821b824",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KPXT2/KPXT2_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "KXBR8",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KXBR8/KXBR8_HG003.vcf.gz",
+          "size": 328676968,
+          "sha256": "b3f5bf69b673fb040c6fa50dd858222000d40875737f3046d7bb86255e52fb0f",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KXBR8/KXBR8_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "LR1FD",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/LR1FD/LR1FD_HG003.vcf.gz",
+          "size": 98371075,
+          "sha256": "5ecb65a176641dde34332d096feee141ed4cf0a4555baa014970025fd9372251",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/LR1FD/LR1FD_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "M9KLP",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/M9KLP/M9KLP_HG003.vcf.gz",
+          "size": 75297813,
+          "sha256": "88ac4835f1a83dcf43ecae5a70a977754ec8ff9879a0e006283adfde48648094",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/M9KLP/M9KLP_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "MECML",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/MECML/MECML_HG003.vcf.gz",
+          "size": 155864766,
+          "sha256": "a879497ade55063ae2dc41f4659736ef4ef39c686bb1a8edec46892494548eac",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/MECML/MECML_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "MT57N",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/MT57N/MT57N_HG003.vcf.gz",
+          "size": 91671130,
+          "sha256": "58943d94799b783ab1d986b80c829549fea3e9a64311d15445aecbcc0d9969cd",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/MT57N/MT57N_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "NFT0L",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/NFT0L/NFT0L_HG003.vcf.gz",
+          "size": 215063775,
+          "sha256": "25e99000360bd84a5528cd6f05796684875ef7b46c0bf340155d52b9e0c96da3",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/NFT0L/NFT0L_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "NWQ6Y",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/NWQ6Y/NWQ6Y_HG003.vcf.gz",
+          "size": 136755241,
+          "sha256": "d62f321ae3707134f31211d7ad95ff096c12f90af3ccf8d8a2752955aa0e3166",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/NWQ6Y/NWQ6Y_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "PGXA4",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/PGXA4/PGXA4_HG003.vcf.gz",
+          "size": 137267576,
+          "sha256": "7cdfb059900305832dbe16f106542c301384e533466c129d3eb8abd610bdf378",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/PGXA4/PGXA4_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "QUE7Q",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/QUE7Q/QUE7Q_HG003.vcf.gz",
+          "size": 186963626,
+          "sha256": "5ba4307a6381d48a81a7239c3dc97ba8256f59ff25653368bce73929f17e1ede",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/QUE7Q/QUE7Q_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "R9CXN",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/R9CXN/R9CXN_HG003.vcf.gz",
+          "size": 86751488,
+          "sha256": "f5e26df78c1382f2d778d890d735eb4334ce2329d2786dfa03f0af11d342ff90",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/R9CXN/R9CXN_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "RU88N",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/RU88N/RU88N_HG003.vcf.gz",
+          "size": 95520837,
+          "sha256": "84ac5c526a92548fa6f1ce46108674c29d32ea754f863c9e90fbca41a44edc20",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/RU88N/RU88N_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "S7K7S",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/S7K7S/S7K7S_HG003.vcf.gz",
+          "size": 419874259,
+          "sha256": "e868ab3c497285cc660683dff8a4515953f1bb5ea772d497d3cac66f3c93852f",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/S7K7S/S7K7S_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "SEX9X",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/SEX9X/SEX9X_HG003.vcf.gz",
+          "size": 247328212,
+          "sha256": "1e37efde875691c7ea36bb34607b2c014aeb072c8b504a146eac8d324fa294a9",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/SEX9X/SEX9X_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "TG5TE",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/TG5TE/TG5TE_HG003.vcf.gz",
+          "size": 87651345,
+          "sha256": "96a01301544df89ba868223b21f8b7e1cc6de4d5be70601579060c85957ab270",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/TG5TE/TG5TE_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "TZMTX",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/TZMTX/TZMTX_HG003.vcf.gz",
+          "size": 120231306,
+          "sha256": "7587d91c030e2dcc6e93b9258f804bfb10b49c21e9d6062bc9be133cf9f8d1cb",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/TZMTX/TZMTX_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "UYMUW",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/UYMUW/UYMUW_HG003.vcf.gz",
+          "size": 283237847,
+          "sha256": "6e4424cfd6b426f4d2993fc3825c20926999a95f2156b18b958ab85b7f001290",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/UYMUW/UYMUW_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "VES2R",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/VES2R/VES2R_HG003.vcf.gz",
+          "size": 85184264,
+          "sha256": "263a299ada9d04858d6c6f9ef0779f08e0fe74b0eda481fcd66e533a111e2cd5",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/VES2R/VES2R_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "W607K",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/W607K/W607K_HG003.vcf.gz",
+          "size": 321155981,
+          "sha256": "27eb8e8031e71d2c6565ac9d5ebc9f102063de3483357e2009d2209c48831304",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/W607K/W607K_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "W91C1",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/W91C1/W91C1_HG003.vcf.gz",
+          "size": 305290121,
+          "sha256": "c5c6fb88a5adbfda3131b35ae901907315b0b914439d47eeab7992a591a4821c",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/W91C1/W91C1_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "WGQ43",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/WGQ43/WGQ43_HG003.vcf.gz",
+          "size": 27879833,
+          "sha256": "4221da24c3dc8435e7de36532455d12874032d454017f776bd46ac3287943c1e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/WGQ43/WGQ43_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "WX8VK",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/WX8VK/WX8VK_HG003.vcf.gz",
+          "size": 303923891,
+          "sha256": "29d536d2f0e58cb244348c1f9f37e5691a1ecca16926ee9b4b894618490d022a",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/WX8VK/WX8VK_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "XC97E",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/XC97E/XC97E_HG003.vcf.gz",
+          "size": 95281999,
+          "sha256": "301a45af5cb3d92340e1b33086dc43b01cd87b3f9dbe2ef501eb59f32a5a1ff2",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/XC97E/XC97E_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "XV7ZN",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/XV7ZN/XV7ZN_HG003.vcf.gz",
+          "size": 46835217,
+          "sha256": "65874bf2e6049f85df0d02981835891ae2b1c6b12bbc9e370e3100a30d5788d6",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/XV7ZN/XV7ZN_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "Y8QR8",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/Y8QR8/Y8QR8_HG003.vcf.gz",
+          "size": 48008154,
+          "sha256": "f130983939ccb51025990efc3b9ede16dae7b7021b9910208eae74a8f791a900",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/Y8QR8/Y8QR8_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "YBE9U",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YBE9U/YBE9U_HG003.vcf.gz",
+          "size": 284524683,
+          "sha256": "dd48f1f48d2cb72ee6b7d629a2dde1434acda3023fd16ab2d690ef7d5bd14bb3",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YBE9U/YBE9U_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "YGOTK",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YGOTK/YGOTK_HG003.vcf.gz",
+          "size": 27461764,
+          "sha256": "e5781cf567a5127346f4308adc4b22856cd8031be3e7da86e5ff404f7a608d99",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YGOTK/YGOTK_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "YJN61",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YJN61/YJN61_HG003.vcf.gz",
+          "size": 80632173,
+          "sha256": "ca1d0ec1f7fcbc9e08f6551eab8f77e7ed8894d418a04cdb0a85cb3419908ac2",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YJN61/YJN61_HG003.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "YUI27",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YUI27/YUI27_HG003.vcf.gz",
+          "size": 231539353,
+          "sha256": "e74d0926e06f8150651b90904b380abcd81a50ecb598b0d9b414f439799c37f6",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YUI27/YUI27_HG003.vcf.gz.sha256"
+        }
+      ],
+      "excluded": []
+    },
+    "HG004": {
+      "truths": {
+        "v4.2.1": {
+          "vcf": {
+            "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG004_NA24143_mother/NISTv4.2.1/GRCh38/HG004_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
+            "md5": null,
+            "sha256": null
+          },
+          "tbi": {
+            "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG004_NA24143_mother/NISTv4.2.1/GRCh38/HG004_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi",
+            "md5": null,
+            "sha256": null
+          },
+          "bed": {
+            "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG004_NA24143_mother/NISTv4.2.1/GRCh38/HG004_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
+            "md5": null,
+            "sha256": null
+          },
+          "pin_note": "GIAB publishes no checksum file for v4.2.1 GRCh38; sha256 to be pinned from the genome-wide dry run (chr20 only) before freeze."
+        }
+      },
+      "comparison": null,
+      "submissions": [
+        {
+          "submission_id": "0GOOR",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/0GOOR/0GOOR_HG004.vcf.gz",
+          "size": 74403820,
+          "sha256": "8cafedb450ced28ebb9279270b63f6ec673f2fa95061517795163cd82ea98d9e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/0GOOR/0GOOR_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "0O7FL",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/0O7FL/0O7FL_HG004.vcf.gz",
+          "size": 61873647,
+          "sha256": "8031eb67fb487290c53f6bf3618fcb445729441cd113a39325b1608f5e73787d",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/0O7FL/0O7FL_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "13678",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/13678/13678_HG004.vcf.gz",
+          "size": 176049201,
+          "sha256": "9eff418d5d56076bb380c651d258875d570bc7765b739a43e2ff8ad37f97830d",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/13678/13678_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "23O09",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/23O09/23O09_HG004.vcf.gz",
+          "size": 214591166,
+          "sha256": "91d4390ef084f682b466551710ec5ff25a792f890bac0a051f35c7b187022a2d",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/23O09/23O09_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "2OT9Q",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/2OT9Q/2OT9Q_HG004.vcf.gz",
+          "size": 88837562,
+          "sha256": "5e68b0f3f5af27d2fece69e8bec01b64d6b481bcf74cb2e06c3bf9231d500997",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/2OT9Q/2OT9Q_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "32LOW",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/32LOW/32LOW_HG004.vcf.gz",
+          "size": 80772567,
+          "sha256": "9323554511de8a27282bfd0eb9aa978177b967be2336e35a5222aee97d35139a",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/32LOW/32LOW_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "4GKR1",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/4GKR1/4GKR1_HG004.vcf.gz",
+          "size": 158148961,
+          "sha256": "77599c8708fb06660f9013c9a247e4ae466ee68c45ba88c27329f928f3b9bd35",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/4GKR1/4GKR1_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "4HL0B",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/4HL0B/4HL0B_HG004.vcf.gz",
+          "size": 429495739,
+          "sha256": "30f5e5daf67dc7917b2f5d6023af8ab19cf4c7d1ce625e5ba970c420a5d2f955",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/4HL0B/4HL0B_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "60Z59",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/60Z59/60Z59_HG004.vcf.gz",
+          "size": 79741365,
+          "sha256": "b4184c164ef2cef60b50fa9db579c2548efa5d4301d105a49f8d7803114e1eff",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/60Z59/60Z59_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "61YRJ",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/61YRJ/61YRJ_HG004.vcf.gz",
+          "size": 65846685,
+          "sha256": "df26a77ffe1bdfdb2a9b6a72228019cda9e5e5e3127bf14555456affb3c442b2",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/61YRJ/61YRJ_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "7NJ5C",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/7NJ5C/7NJ5C_HG004.vcf.gz",
+          "size": 86204673,
+          "sha256": "bb24af41cf6693b4c90377bd838b8a3665e8311996966e416ba390fcfb421917",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/7NJ5C/7NJ5C_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "7RR8Z",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/7RR8Z/7RR8Z_HG004.vcf.gz",
+          "size": 89793474,
+          "sha256": "10d63ca1bdd5e46b1628612276ce4f289dc0f8f64a56665482a54ad09b517611",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/7RR8Z/7RR8Z_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "8H0ZB",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/8H0ZB/8H0ZB_HG004.vcf.gz",
+          "size": 123597314,
+          "sha256": "7b959000feb75f1064555518bde56b38e6914e13ff0fd16a480448d6a3662de0",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/8H0ZB/8H0ZB_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "9DGOR",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/9DGOR/9DGOR_HG004.vcf.gz",
+          "size": 77589286,
+          "sha256": "b0e650fe9b18280a0d1e3221a9852bf6f00c7eca4c4b509f1b063167515412c1",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/9DGOR/9DGOR_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "ASJT6",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ASJT6/ASJT6_HG004.vcf.gz",
+          "size": 389002665,
+          "sha256": "4dc4cab043a6b752581692dee0cde7ff7f50d12bef8a92f69ad489170d344806",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ASJT6/ASJT6_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "B1S5A",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/B1S5A/B1S5A_HG004.vcf.gz",
+          "size": 94411835,
+          "sha256": "c20af746baa578d0a449c511fb4fa883415b479463bb45603e199c8b24f1232f",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/B1S5A/B1S5A_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "BARQS",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/BARQS/BARQS_HG004.vcf.gz",
+          "size": 61082452,
+          "sha256": "106fcc5b4e853aacab151c62fcb7d4cb721f9002b2c6d1ed99ad5a86ae5b1ca2",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/BARQS/BARQS_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "BSODP",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/BSODP/BSODP_HG004.vcf.gz",
+          "size": 132958783,
+          "sha256": "7acedfbc13a1d1932c7f368d7c1daadb04e206ccd726fc59f93a2c42d915b2ff",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/BSODP/BSODP_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "C6JUX",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/C6JUX/C6JUX_HG004.vcf.gz",
+          "size": 88095537,
+          "sha256": "d2b0d6d8d4bfe79cb416032c5d848ceda73a46490a859be76996cb78d7a9d76e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/C6JUX/C6JUX_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "CN36L",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/CN36L/CN36L_HG004.vcf.gz",
+          "size": 86121533,
+          "sha256": "20d30750bca33749bdc019d27a9e2e79b2853a3c9dadf5209263ce6c2a895d3e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/CN36L/CN36L_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "CZA1Y",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/CZA1Y/CZA1Y_HG004.vcf.gz",
+          "size": 285849748,
+          "sha256": "54c45dc0c285ee57bfc293dee25d73badbf6b31e27e327e9ece153b8dabf1e94",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/CZA1Y/CZA1Y_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "EIUT6",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/EIUT6/EIUT6_HG004.vcf.gz",
+          "size": 391817431,
+          "sha256": "2e9968213fece8519bbbeab7e57f4f8a5cf017a4fdcad508e3088d2397fd64be",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/EIUT6/EIUT6_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "ES3XW",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ES3XW/ES3XW_HG004.vcf.gz",
+          "size": 133246048,
+          "sha256": "f2538e6730f343717f86c073bb65029c650ed69b1851153f058b766dd92abc3e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ES3XW/ES3XW_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "FFFGB",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/FFFGB/FFFGB_HG004.vcf.gz",
+          "size": 82533118,
+          "sha256": "b91dd71805e7a814359a3af92c75c47e42cd951eb4c527bc2c6bbb1ad9645a3c",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/FFFGB/FFFGB_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "H9OJ3",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/H9OJ3/H9OJ3_HG004.vcf.gz",
+          "size": 396826942,
+          "sha256": "20e4a91b51cf0dfa8efcb0230169fd58a6c5554a83704b86954fdbbb5af6f746",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/H9OJ3/H9OJ3_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "HB8P3",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/HB8P3/HB8P3_HG004.vcf.gz",
+          "size": 158716502,
+          "sha256": "6d34df07c8fc0880c1ba1d46c27af55b78bc0007e17586b8f6d5d0d23284cdf3",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/HB8P3/HB8P3_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "HF8CT",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/HF8CT/HF8CT_HG004.vcf.gz",
+          "size": 87374448,
+          "sha256": "c2e8c563c626d43584e0b3b11c0197823ab8bed2bc35ea762a7919a2bd392d3e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/HF8CT/HF8CT_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "IA789",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/IA789/IA789_HG004.vcf.gz",
+          "size": 128532373,
+          "sha256": "40f8e54826feb0239497f5deff6b050d49a4bdb6837bcd8c2103b4bcd2f97385",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/IA789/IA789_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "ISKOS",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ISKOS/ISKOS_HG004.vcf.gz",
+          "size": 218323357,
+          "sha256": "9424dc5daf637ad278a05b894a2269842e2ddc58b3065eaa1baefd59597ae021",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/ISKOS/ISKOS_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "J04SL",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/J04SL/J04SL_HG004.vcf.gz",
+          "size": 94673088,
+          "sha256": "91f4d37aecaad2d5a8dc9fb351286ceb6f979e13da4c73d9b8f7e8dd846f92d3",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/J04SL/J04SL_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "JBBK0",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/JBBK0/JBBK0_HG004.vcf.gz",
+          "size": 99728462,
+          "sha256": "63e3117daa04f12f8f1a2a64729c3683d098131b8b33d3331016414b872ff7b0",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/JBBK0/JBBK0_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "JIPSI",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/JIPSI/JIPSI_HG004.vcf.gz",
+          "size": 109350266,
+          "sha256": "33fd1b33db10446b4c67ef33176bc614cecafdb6912195a3fd452095c546d97d",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/JIPSI/JIPSI_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "K33QJ",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/K33QJ/K33QJ_HG004.vcf.gz",
+          "size": 134082440,
+          "sha256": "5d0702fc9032690d2eefb8610b00cfb45ad3a4e3ff6196b5b2830402db674c12",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/K33QJ/K33QJ_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "K4GT3",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/K4GT3/K4GT3_HG004.vcf.gz",
+          "size": 105797341,
+          "sha256": "0a735fd7f1a0ba5564d38cac41176635c8750bd39205213282234fe39589f821",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/K4GT3/K4GT3_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "KFA0T",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KFA0T/KFA0T_HG004.vcf.gz",
+          "size": 183080977,
+          "sha256": "efcf721389d97156c85a36cd2a9598bb7951a4e2f917eea4818372847867a3f5",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KFA0T/KFA0T_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "KPXT2",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KPXT2/KPXT2_HG004.vcf.gz",
+          "size": 85161939,
+          "sha256": "eb807a15a87cf1a206e8b58cff456f0a5d149c49d5d7ec79df930dec64e590ee",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KPXT2/KPXT2_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "KXBR8",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KXBR8/KXBR8_HG004.vcf.gz",
+          "size": 331183339,
+          "sha256": "253446d581570d212dcfc8865bf99579db27faadf307fe7b099055fbd038c5ad",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/KXBR8/KXBR8_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "LR1FD",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/LR1FD/LR1FD_HG004.vcf.gz",
+          "size": 100136615,
+          "sha256": "998dfc9648fb8bd2711f35b00149cc3e86607ba12cd415ef718c39ca0083cb7f",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/LR1FD/LR1FD_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "M9KLP",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/M9KLP/M9KLP_HG004.vcf.gz",
+          "size": 76507619,
+          "sha256": "91787504ac8ce972b24ead34a47f756715ff9c4d6b47d771d0df1ad02b2e88e8",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/M9KLP/M9KLP_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "MECML",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/MECML/MECML_HG004.vcf.gz",
+          "size": 159164800,
+          "sha256": "5272b6c6542d58ae530d3aa17a95689288461df404d6dd987fbf9b362a2872de",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/MECML/MECML_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "MT57N",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/MT57N/MT57N_HG004.vcf.gz",
+          "size": 92320161,
+          "sha256": "f7a90fa6bb5a04073fe0144180a2c3f1356508d2e992e51d340e5901c5171345",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/MT57N/MT57N_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "NFT0L",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/NFT0L/NFT0L_HG004.vcf.gz",
+          "size": 222199445,
+          "sha256": "cf36c9e630fa1e4c9c4f58e7470221c84d4e6a22f031835e5ce2ef210cc10cad",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/NFT0L/NFT0L_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "NWQ6Y",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/NWQ6Y/NWQ6Y_HG004.vcf.gz",
+          "size": 137402643,
+          "sha256": "f109b442efc6c0a7c3b02881518427265ba7d9ff38a244201eb2b8113584140b",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/NWQ6Y/NWQ6Y_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "PGXA4",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/PGXA4/PGXA4_HG004.vcf.gz",
+          "size": 138135263,
+          "sha256": "03f32ceaa0c0e006777d3ab3bed572e3548186c84913911e5c9f59c70b3ab53b",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/PGXA4/PGXA4_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "QUE7Q",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/QUE7Q/QUE7Q_HG004.vcf.gz",
+          "size": 188244461,
+          "sha256": "b30cf67fa6361b8561b77bdbdb4f46c48a3a18fa910ec7b0282809b65d1ce6ed",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/QUE7Q/QUE7Q_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "R9CXN",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/R9CXN/R9CXN_HG004.vcf.gz",
+          "size": 88220188,
+          "sha256": "097955432bb7798278bb9516b9c96993578854118e97ef06eaa70b0f842a3068",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/R9CXN/R9CXN_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "RU88N",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/RU88N/RU88N_HG004.vcf.gz",
+          "size": 97574742,
+          "sha256": "ec0e481dde0486d30c9f85c9323c1bf75008e2bad2ba50e2ac44e7e15277dabd",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/RU88N/RU88N_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "S7K7S",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/S7K7S/S7K7S_HG004.vcf.gz",
+          "size": 407411326,
+          "sha256": "fb6c79d7814058fc53ed3a89cc4502a7bf522f89798d65a0592462987fd62029",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/S7K7S/S7K7S_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "SEX9X",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/SEX9X/SEX9X_HG004.vcf.gz",
+          "size": 252363799,
+          "sha256": "c409af0c09efbf7aba496d95a77096cf86ab5fd462d3f282954e77f795ba0796",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/SEX9X/SEX9X_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "TG5TE",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/TG5TE/TG5TE_HG004.vcf.gz",
+          "size": 89234281,
+          "sha256": "6b339c55006f2470470df1fa8fa0aa06101e0c9eeecdc59ce75fad3b4358e05c",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/TG5TE/TG5TE_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "TZMTX",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/TZMTX/TZMTX_HG004.vcf.gz",
+          "size": 121399182,
+          "sha256": "43cf381e8f6f2283b527da0d4cdaf3890554969366a621dc8c9bc3e11fa9b0c8",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/TZMTX/TZMTX_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "UYMUW",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/UYMUW/UYMUW_HG004.vcf.gz",
+          "size": 289040442,
+          "sha256": "a029244c9f25f9dc93a939191e1bfbdb7054bdf92e3f1f4cff7d248aa31cc59e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/UYMUW/UYMUW_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "VES2R",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/VES2R/VES2R_HG004.vcf.gz",
+          "size": 86702442,
+          "sha256": "2f528db0d2086f542ef8334446f41497b689d088fe3987436a3cd93addb25830",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/VES2R/VES2R_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "W607K",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/W607K/W607K_HG004.vcf.gz",
+          "size": 329554729,
+          "sha256": "f290b355eadb286a4c0f98e950eacc060a74eb7e273c9c49ea24438fd696a09d",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/W607K/W607K_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "W91C1",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/W91C1/W91C1_HG004.vcf.gz",
+          "size": 308131154,
+          "sha256": "ca026feee848b3fbd38713ca539aaf71d26177bab0b3d7d9f2e7804075ddd9ad",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/W91C1/W91C1_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "WGQ43",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/WGQ43/WGQ43_HG004.vcf.gz",
+          "size": 28297368,
+          "sha256": "176cf542be0fa6763df686017a92ab9981a97c468a39ac79559524d8e29a3ac5",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/WGQ43/WGQ43_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "WX8VK",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/WX8VK/WX8VK_HG004.vcf.gz",
+          "size": 306639717,
+          "sha256": "a03c76a56a78010d0389ec31a361997e24de475afde1a78234dfb4bf6bc9260e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/WX8VK/WX8VK_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "XC97E",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/XC97E/XC97E_HG004.vcf.gz",
+          "size": 97381487,
+          "sha256": "93fc1947f46895fe3cce1065e851594c3b261f7f57f50a81695d83b26d278c83",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/XC97E/XC97E_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "XV7ZN",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/XV7ZN/XV7ZN_HG004.vcf.gz",
+          "size": 49076861,
+          "sha256": "75347a383afbe5bb3370ad6a900a4ed43950e6fc29e345d92489e23e75eac59a",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/XV7ZN/XV7ZN_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "Y8QR8",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/Y8QR8/Y8QR8_HG004.vcf.gz",
+          "size": 48721406,
+          "sha256": "e3d8a8d4451c589d45b737df694d7e50685baf49849d6c02fac899adf3b88ac1",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/Y8QR8/Y8QR8_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "YBE9U",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YBE9U/YBE9U_HG004.vcf.gz",
+          "size": 287339803,
+          "sha256": "8fa81112014e4b08d75eb1b8ec24286ee6772b9168d66f0f80ee3315eab5c776",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YBE9U/YBE9U_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "YGOTK",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YGOTK/YGOTK_HG004.vcf.gz",
+          "size": 27892394,
+          "sha256": "aba53d2920203cbab4bb539a933b1d1ece29a042f80224660b4c91ee19837799",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YGOTK/YGOTK_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "YJN61",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YJN61/YJN61_HG004.vcf.gz",
+          "size": 81835501,
+          "sha256": "450901bd90ffd07d9745fbd01f176c27fa538738572f82d87b5bbc2b82566840",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YJN61/YJN61_HG004.vcf.gz.sha256"
+        },
+        {
+          "submission_id": "YUI27",
+          "url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YUI27/YUI27_HG004.vcf.gz",
+          "size": 235989734,
+          "sha256": "8f1a7039a30fe8869133f137dedbf1883dd317bb15c39e042ff9d9f5201da44e",
+          "sha256_sidecar_url": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/YUI27/YUI27_HG004.vcf.gz.sha256"
+        }
+      ],
+      "excluded": []
+    }
+  }
+}
