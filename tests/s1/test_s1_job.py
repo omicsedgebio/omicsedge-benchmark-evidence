@@ -83,3 +83,42 @@ def test_lock_detects_change_and_addition(tmp_path):
     (tmp_path / "scripts/s1/b.py").write_text("y = 2\n")
     assert fz.check(tmp_path) == ["scripts/s1/b.py: added after the freeze",
                                   "docs/s1/protocol.md: changed after the freeze"]
+
+
+def test_record_filter_rules_d6_d9():
+    job = load()
+
+    def line(ref, alt):
+        return f"chr1\t10\t.\t{ref}\t{alt}\t.\tPASS\t.\n"
+
+    assert job.record_problem(line("A", "G")) is None
+    assert job.record_problem(line("ACGT", "A")) is None
+    assert job.record_problem(line("acg", "T,ACG")) == "alt_equals_ref"
+    assert job.record_problem(line("R", "A")) == "non_acgt_ref"
+    assert job.record_problem(line("N", "N")) == "non_acgt_ref"  # counted once, first rule
+    assert job.record_problem(line("C", "C")) == "alt_equals_ref"
+    assert job.record_problem(line("C", "T,C")) == "alt_equals_ref"
+    assert job.record_problem(line("C", "CT,<DEL>")) is None
+    assert job.record_problem(line("C", "*")) is None
+
+
+def test_engine_error_excludes_only_that_chromosome(tmp_path):
+    job = load()
+    log = tmp_path / "x.stderr.log"
+    log.write_text("WARNING something\nERROR Error running rtg tools / vcfeval. / Error: ALT same as REF\n"
+                   "ERROR   File hap.py line 1\n")
+    cdir = tmp_path / "contig"
+    cdir.mkdir()
+    r = job.engine_error("chr6", "hap.py", "v4.2.1", log, {"query": 0}, {"query": 1}, cdir)
+    assert r["status"] == "EXCLUDED_ENGINE_ERROR" and r["engine"] == "hap.py"
+    assert "ALT same as REF" in r["error"] and not cdir.exists()
+    assert r["alt_equals_ref_removed"] == {"query": 1}
+    r = job.engine_error("chr6", "aardvark", "v5.0q", tmp_path / "missing.log", {}, {}, tmp_path / "none")
+    assert r["error"] == "(no stderr)"
+
+
+def test_engine_errors_everywhere_fail_the_job():
+    job = load()
+    assert job.job_status(["chr1"], {"chr6": "EXCLUDED_ENGINE_ERROR"}) == "S1_JOB_PASS"
+    assert job.job_status([], {"chr1": "EXCLUDED_CONTIG_NAMING"}) == "S1_JOB_EXCLUDED_ALL_CONTIGS"
+    assert job.job_status([], {"chr1": "EXCLUDED_ENGINE_ERROR"}).startswith("FAILED")
