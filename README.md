@@ -35,11 +35,12 @@ The **[OmicsEdge Evidence Atlas](https://omicsedge.bio/evidence-atlas)** is the 
 |---|---|
 | ✅ **RELEASED** | **Evidence Atlas v1.0.0** (Project 003): human (GRCh38), HG002 · HG003 · HG004, Illumina · Oxford Nanopore, germline small-variant benchmark evidence. Frozen and checksummed. DOI [`10.5281/zenodo.23085673`](https://doi.org/10.5281/zenodo.23085673). |
 | 🔒 **FROZEN DEVELOPMENT MILESTONE** | **M0 — Evidence Atlas Expansion Protocol** (approved 2026-10-01). Defines the architecture and scientific rules for cross-species / cross-platform expansion. **Rules only: no data, no model, no new evidence.** Locked by [`docs/atlas/m0_expansion_protocol.lock`](docs/atlas/m0_expansion_protocol.lock). |
-| 🧪 **IN REVIEW** | **M1A — bounded Automated Public Data Catalog implementation.** Canonical pilot pending manual GitHub Actions run; metadata only, not evidence or a release. |
+| ✅ **PILOT COMPLETE** | **M1A — bounded Automated Public Data Catalog pilot.** Canonical run [51099729268](https://github.com/omicsedgebio/omicsedge-benchmark-evidence/actions/runs/51099729268) on `main` (2026-12-22): 400 ENA run records catalogued, 0 duplicates, all `CATALOGUED`. Archived with provenance as pre-release [`archive/m1a-pilot-51099729268`](https://github.com/omicsedgebio/omicsedge-benchmark-evidence/releases/tag/archive/m1a-pilot-51099729268). Metadata only, not evidence or a registry release. |
 
 No expansion record has been admitted as evidence or released. The repository
-contains the M1A implementation and offline fixtures only; canonical pilot
-outputs must be produced off-Mac by the manual GitHub Actions workflow. See
+contains the M1A implementation and offline fixtures; the canonical pilot
+outputs were produced off-Mac by the manual GitHub Actions workflow and are
+archived in [`archive/m1a-pilot-51099729268`](https://github.com/omicsedgebio/omicsedge-benchmark-evidence/releases/tag/archive/m1a-pilot-51099729268), not committed. See
 [Evidence Atlas expansion](#evidence-atlas-expansion-in-development).
 
 ---
@@ -582,13 +583,13 @@ and released. M0 itself does **not** mean any of the following:
 - multispecies evidence has been released. It has not; v1.0.0 is human-only.
 - PacBio or other additional technologies are part of Atlas v1. They are not;
   v1.0.0 covers Illumina and Oxford Nanopore only.
-- public sequencing runs had been ingested by M0. None were; M1A now contains
-  catalog code and offline fixtures, not canonical live outputs, sequencing
-  payloads or evidence.
+- public sequencing runs had been ingested by M0. None were; M1A catalogued
+  400 run metadata records in a bounded pilot, with no sequencing payloads
+  and no evidence.
 - an ML model has been trained. None has, and no ML threshold is active.
 - automated evidence admission is running. It is not.
-- M1 is complete. It is not; only the bounded M1A implementation/pilot is
-  awaiting review, and M1B has not started.
+- M1 is complete. It is not; only the bounded M1A pilot is complete, and
+  M1B has not started.
 
 ## Goal
 
@@ -664,7 +665,7 @@ The current values are provisional placeholders, pending M2 calibration.
 
 ```text
 M0  Expansion protocol            FROZEN / APPROVED (2026-10-01)
-M1A Bounded metadata pilot        IMPLEMENTATION READY, cloud pilot pending
+M1A Bounded metadata pilot        PILOT COMPLETE / ARCHIVED (2026-12-22)
 M1B Automated metadata catalog    not started
 M2  Normalization engine          not started
 M3  Eligibility engine            not started
