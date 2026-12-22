@@ -77,3 +77,13 @@ After `--write`, the lock is committed and tagged `s1-protocol-v1.0`.
 - **Pins:** the HG003/HG004 v4.2.1 truth files observed in this run are now pinned by sha256 in `build_genome_config.py`. GIAB publishes no checksums for them.
 - **Challenge results:** the Truth Challenge V2 `extended.csv` results for every job submission and sample (192 files, NIST sha256) are pinned for the §8.1 reproduction gate (`data/s1/source/nist_challenge_results_files.tsv`).
 - **Pin status:** every input to the confirmatory run is now pinned. `unpinned_inputs()` is empty.
+
+## Second dry run (run 51157751877, after keeping full engine rows)
+
+- **Status:** all 3 jobs passed.
+- **Numbers unchanged:** identical to run 51154847093 for HG002 K33QJ.
+- **Output size on chr20:** `engine_events.tsv.gz` was 4.3 MB for HG002 and 1.9 MB each for HG003 and HG004. In total, HG002's chr20 output was 6.6 MB.
+- **Genome-wide estimate** (scaling chr20 by about 45×):
+  - about 300 MB per HG002 job and 85 MB per HG003/HG004 job;
+  - about 30 GB in total;
+  - well inside the 1.5 GB per-job cap and the 2 GiB per-release-asset limit.
