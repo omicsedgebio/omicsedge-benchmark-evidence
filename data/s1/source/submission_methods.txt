@@ -1,0 +1,269 @@
+			Mapper Details					Variant Caller Details					Filtering and/or Merging 		Innovative Methodologies
+Team	ID	Submission_Name	mapper	version	parameter	link to code	citation	Variant Caller	version	parameters	link to code	citation	Filtering 	Merging	
+Genetres	TZMTX	A-B_M-D	BWA	BWA-0.7.17 (r1188)	bwa mem -c 250 -M -t -R	https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3997	DeepVariant	0.10.0	: --model_type=WGS	https://github.com/google/deepvariant	https://www.nature.com/articles/nbt.4235	N/A	N/A	"Trimming with Atropos before mapping yields better results and reduces FPs. 
+MarkDuplicates also produces slightly better results. DeepVariant seems to be
+ affected slightly with the additional steps."
+Genetres	8H0ZB	A-B-D	BWA	BWA-0.7.17 (r1188)	bwa mem -c 250 -M -t -R	https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3998	DeepVariant	0.10.1	: --model_type=WGS	https://github.com/google/deepvariant	https://www.nature.com/articles/nbt.4236	N/A	N/A	"Trimming with Atropos before mapping yields better results and reduces FPs. It was an attempt without MarkDuplicates (control). 
+DeepVariant seems to be affected slightly with the additional steps."
+Genetres	NWQ6Y	BBT-B-D	BWA	BWA-0.7.17 (r1188)	bwa mem -c 250 -M -t -R	https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3999	DeepVariant	0.10.2	: --model_type=WGS	https://github.com/google/deepvariant	https://www.nature.com/articles/nbt.4237	N/A	N/A	"Trimming and contaminant filtering with BBDuc and deduplicate with BBTools dedupe before mapping yields better results 
+and seems to produce better results in indels (BBMap_38.86 with default parameters). 
+DeepVariant seems to be affected slightly with the additional steps."
+Genetres	K33QJ	BBD-B_-D	BWA	BWA-0.7.17 (r1188)	bwa mem -c 250 -M -t -R	https://github.com/lh3/bwa	https://arxiv.org/abs/1303.4000	DeepVariant	0.10.3	: --model_type=WGS	https://github.com/google/deepvariant	https://www.nature.com/articles/nbt.4238	N/A	N/A	"Trimming with BBDuc before mapping seems to yield better results. It was a control attempt without deduplication 
+with BBtools dedupe (BBMap_38.86 with default parameters). DeepVariant seems to be affected slightly with the 
+additional steps."
+UCSC	RU88N	PEPPER-DeepVariant (ONT)	minimap2	2.17-r941		https://github.com/lh3/minimap2	https://doi.org/10.1093/bioinformatics/bty191	PEPPR+DeepVariant			https://github.com/kishwarshafin/pepper	"https://doi.org/10.1038/nbt.4235, https://doi.org/10.1101/085050, https://doi.org/10.1186/s13059-019-1709-0"	N/A		
+UCSC	XC97E	PEPPER-DeepVariant (ONT_9to6)	minimap2	2.17-r941		https://github.com/lh3/minimap2	https://doi.org/10.1093/bioinformatics/bty191	PEPPR+DeepVariant			https://github.com/kishwarshafin/pepper	"https://doi.org/10.1038/nbt.4235, https://doi.org/10.1101/085050, https://doi.org/10.1186/s13059-019-1709-0"	N/A		
+UCSC	7NJ5C	PEPPER-DeepVariant (PacBIO)	pbmm2	1.3.0--h56fc30b_0	:--preset CCS	https://github.com/PacificBiosciences/pbmm2	https://doi.org/10.1093/bioinformatics/bty191	PEPPR+DeepVariant			https://github.com/kishwarshafin/pepper	"https://doi.org/10.1038/nbt.4235, https://doi.org/10.1101/085050, https://doi.org/10.1186/s13059-019-1709-0"	N/A		
+UCSC	CN36L	PEPPER-DeepVariant (PacBIO+ONT)	"pbmm2,minimap2"			https://github.com/lh3/minimap2	https://doi.org/10.1093/bioinformatics/bty191	PEPPR+DeepVariant			https://github.com/kishwarshafin/pepper	"https://doi.org/10.1038/nbt.4235, https://doi.org/10.1101/085050, https://doi.org/10.1186/s13059-019-1709-0"	N/A		
+UCSC	FFFGB	Margin-PEPPER-DeepVariant (PacBIO)	pbmm2	1.3.0--h56fc30b_0	:--preset CCS	https://github.com/PacificBiosciences/pbmm2	https://doi.org/10.1093/bioinformatics/bty191	MarginPhase-PEPPER+DeepVariant			https://github.com/kishwarshafin/pepper	"https://doi.org/10.1038/nbt.4235, https://doi.org/10.1101/085050, https://doi.org/10.1186/s13059-019-1709-0"	N/A		
+Google	S7K7S	DeepVariant Illumina	BWA	BWA-0.7.17 (r1188)	bwa mem	https://github.com/lh3/bwa	 https://arxiv.org/abs/1303.3997	DeepVariant	1.0		https://github.com/google/deepvariant	https://www.nature.com/articles/nbt.4235 	N/A		
+Google	KPXT2	DeepVariant PacBio	pbmm2			https://github.com/PacificBiosciences/pbmm2	https://doi.org/10.1093/bioinformatics/bty191	DeepVariant	1.0		https://github.com/google/deepvariant	https://www.nature.com/articles/nbt.4235 	N/A		
+Google	K4GT3	DeepVariant Hybrid PacBio-Illumina	"BWA, pbmm2"	BWA-0.7.17 (r1188)	"bwa mem, "	"https://github.com/lh3/bwa, https://github.com/PacificBiosciences/pbmm2"	"https://arxiv.org/abs/1303.3997, https://doi.org/10.1093/bioinformatics/bty191"	DeepVariant	1.0		https://github.com/google/deepvariant	https://www.nature.com/articles/nbt.4235 	N/A		
+Google	BSODP	DeepTrio Illumina	BWA	BWA-0.7.17 (r1188)	bwa mem	https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3997	DeepVariant	1.0		https://github.com/google/deepvariant	https://www.nature.com/articles/nbt.4235 	N/A		
+Google	B1S5A	DeepTrio PacBio	pbmm2			https://github.com/PacificBiosciences/pbmm2	https://doi.org/10.1093/bioinformatics/bty191	DeepVariant	1.0		https://github.com/google/deepvariant	https://www.nature.com/articles/nbt.4235 	N/A		
+Google	ES3XW	DeepVariant Illumina (filtered for precision)	BWA	BWA-0.7.17 (r1188)	bwa mem	https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3997	DeepVariant	1.0		https://github.com/google/deepvariant	https://www.nature.com/articles/nbt.4235 	a filter on the Genotype Quality (GQ) of the variant to add a filter field to calls with GQ < 6 is applied		
+Google	J04SL	DeepVariant PacBio (filtered for precision)	pbmm2			https://github.com/PacificBiosciences/pbmm2	https://doi.org/10.1093/bioinformatics/bty191	DeepVariant	1.0		https://github.com/google/deepvariant	https://www.nature.com/articles/nbt.4235 	a filter on the Genotype Quality (GQ) of the variant to add a filter field to calls with GQ < 6 is applied		
+Canadian Center for Computational Genomics	YJN61	McGill - (C3G) submission v1	pbmm2		--sort --preset CCS -L 0.1 -c 0	https://github.com/PacificBiosciences/pbmm2	https://doi.org/10.1093/bioinformatics/bty191	clair2	2.1.0		https://github.com/HKU-BAL/Clair	https://doi.org/10.1038/s42256-020-0167-4	filtered mendelian inconsistency usign bcftools plugin	bcftools merge -Oz	
+Genetalks	TG5TE	Pacbio-bwaalt-deepvariant(Genetalks)	BWA			https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3997	DeepVariant							
+Genetalks	7RR8Z	Pacbio-bwaalt-dvMHC(Genetalks)	BWA			https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3997	DeepVariant							
+Genetalks	VES2R	Pacbio-mm2-deepvariant(Genetalks)	minimap2	2.17-r974-dirty	-H -a -x map-pb	https://github.com/lh3/minimap2	https://doi.org/10.1093/bioinformatics/bty191	DeepVariant							
+Genetalks	R9CXN	Ilumina-bwa-dvnm(Genetalks)	BWA			https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3997	DeepVariant							
+Genetalks	M9KLP	Ilumina-bwaalt-dvnm-gatkMHC(Genetalks)	BWA			https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3997	DeepVariant							
+Genetalks	UYMUW	Ilumina-bwaalt-gatk(Genetalks)	BWA			https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3997	GATK							
+Genetalks	2OT9Q	Illumina-bwaalt-deepvariant(Genetalks)	BWA			https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3997	DeepVariant							
+Genetalks	HF8CT	Pacbio-mm2dv-asmmhc(Genetalks)	minimap2	2.17-r974-dirty	-H -a -x map-pb	https://github.com/lh3/minimap2	https://doi.org/10.1093/bioinformatics/bty191	DeepVariant							
+Genetalks	WGQ43	Pacbio-mm2SNP-bwaINDEL-asmMHC(Genetalks)	minimap2	2.17-r974-dirty	-H -a -x map-pb	https://github.com/lh3/minimap2	https://doi.org/10.1093/bioinformatics/bty191	DeepVariant							
+Genetalks	YGOTK	Illumina-Pacbio-asmMHC v1(Genetalks)	"BWA, minimpa2"	2.17-r974-dirty	bwa mem; -H -a -x map-pb	"https://github.com/lh3/bwa, https://github.com/PacificBiosciences/pbmm2"	"https://arxiv.org/abs/1303.3997, https://doi.org/10.1093/bioinformatics/bty191"	DeepVariant							
+Genetalks	32LOW	Illumina-Pacbio-asmMHC v2(Genetalks)	"BWA, minimpa2"	2.17-r974-dirty	bwa mem;  -H -a -x map-pb	"https://github.com/lh3/bwa, https://github.com/PacificBiosciences/pbmm2"	"https://arxiv.org/abs/1303.3997, https://doi.org/10.1093/bioinformatics/bty191"								
+Jordi Morata	ISKOS	ISEC.HC.STR.TruthChallengeV2.JMC	BWA	0.7.17		https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3997	GATK	4.1.7.0						
+Christian Brueffer	H9OJ3	Illumina-Novoalign-VarDict	Novoalign 	4.02.02	"c 12 -d GCA_000001405.15_GRCh38_no_alt_analysis_set.fna.ndx -f {fq1} {fq2} -F ILM1.8 -o SAM ""@RG\\tID:{id}\\tCN:{center}\\tLB:{sample}\\tPL:ILLUMINA\\tSM:{sample}""
+--tune NOVASEQ"		http://www.novocraft.com/products/novoalign/	VarDict-Java	1.7.0			"Lai et al, VarDict: a novel and versatile 
+variant caller for next-generation sequencing 
+in cancer research, 2016, Nucleic Acids Research"	"Variants were filtered using SnpSift to only keep variants in the standard human chromosomes, and then using the SnpSift filter string '(FILTER = 'PASS') & !(TYPE = 'Complex') & ( ((PMEAN >= 6) & (NM <= 1.3) & ((AF >= 0.43 & AF <= 0.57) | (AF >= 0.93))) | ((exists dbSNPb151_ID) | (gnomad_wes_AF >= 0.000001) | (gnomad_wgs_AF >= 0.000001) | (swegen_AF
+>= 0.0001) | (danish_gen_AF >= 0.0001)) )'."		
+Seven Bridges	4HL0B	Seven Bridges GRAF - Illumina	GRAF Aligner 	v1	https://hello.sevenbridges.com/hubfs/Graph%20Files/GRAF_Technical_Guide_v1062020.pdf	https://www.sevenbridges.com/graph-genome-academic-release/	https://doi.org/10.1038/s41588-018-0316-4	GRAF Variant Caller 	v1	https://hello.sevenbridges.com/hubfs/Graph%20Files/GRAF_Technical_Guide_v1062020.pdf	https://www.sevenbridges.com/graph-genome-academic-release/	https://doi.org/10.1038/s41588-018-0316-4	N/A	N/A	
+Wasai Technology	KFA0T	Wasai Technology	BWA	0.7.17		https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3997	GATK	4.1.3.0						Wasai-Lightningª FPGA accelerator for BWA-MEM + GATKÊ
+DRAGEN	W607K	DRAGEN Experimental Extension into Difficult Regions Ð Illumina reads	DRAGEN 	3.7.x	alt-aware mode			DRAGEN small variant caller 	3.7.x						"Overlapping Variant Detection, Experimental leveraging of population haplotypes for improved mapping accuracy"
+Roche Sequencing Solutions	60Z59	RN-Illumina	BWA	0.7.15	bwa mem -M	https://sourceforge.net/projects/bio-bwa/files/	https://arxiv.org/abs/1303.3997	"NeuSomatic, GATK, Picard"	"N/A, 4.1.7.0,2.22.4"	"o	NeuSomatic parameters (The version used for submission is not public.):
+_	Preprocess.py: --scan_maf 0.01 --min_mapq 10 --snp_min_af 0.06 --snp_min_bq 10 --snp_min_ao 3 --ins_min_af 0.03 --del_min_af 0.03 --scan_window_size 10000 --add_extra_features --window_extend 10000 --max_cluster_size 1000 --num_splits 100 
+_	postprocess.py: --postprocess_max_dist 10 
+_	call.py: --batch_size 20
+_	train.py: --coverage_thr 150 --batch_size 1000 --lr 0.01 --lr_drop_epochs 400 --max_epochs 1000 --boost_none 10 
+o	GATK parameters:
+_	HaplotypeCaller: --native-pair-hmm-threads 1
+"	"o	NeuSomatic: https://github.com/bioinform/neusomatic
+o	GATK: https://gatk.broadinstitute.org/hc/en-us
+"	"o	NeuSomatic: Sahraeian, S. M. E. et al. Deep convolutional neural networks for accurate somatic mutation detection. Nat. Commun. 10, 1041 (2019).
+o	GATK HaplotypeCaller: Poplin, R. et al. Scaling accurate genetic variant discovery to tens of thousands of samples. Preprint at https://www.bioRxiv.org/content/10.1101/201178v2 (2018).
+"	"The CNN output yields classification scores for variant-type classification 
+(4 classes: None/Insertion/Deletion/SNP), length classification 
+(0 for non-variants, 1 for SNPs and 1-base deletions, 2 and >=3 for INDELs), 
+and genotype (0/0, 0/1, 1/1, 1/2). Based on these predictions, a variant will be reported along with its quality score for each candidate site. We further resolve the complex, multi-allelic, and large indels in the post processing steps. Variants with quality scores larger than 0.7 are reported as PASS calls."		"We used the extended version of the convolutional neural network (CNN) framework in NeuSomatic to the germline variant calling for this submission. 
+NeuSomatic uses a novel summarization of tumor/normal alignment information as a set of input matrices that can be adopted to efficiently train models that learn how to effectively differentiate true somatic mutations from artifacts. For the precisionFDA truth challenge v2, instead of the input channels devoted to the tumor/normal samples, we used a set of input channels for the input sample. As in NeuSomatic, these channels capture the bases frequencies around a candidate variant, as well as some alignment information such as coverage, base quality, mapping quality, strand-bias, and clipping information for reads supporting different bases. We also used separate channels to record information reported by GATK HaplotypeCaller, namely one channel that defines whether GATK HaplotypeCaller has called this variant, and four channels to capture the Genotype Quality (GQ) and the reported genotype of the variant. The same network is used as in NeuSomatic, but with an additional classifier that predicts the genotype (from four classes of 0/0, 0/1, 1/1, and 1/2)."
+Roche Sequencing Solutions	9DGOR	RN-PacBio	minimap2	2.17	":-a -z 400,50 -k 19 -O 5,56 -E 4,1 -B 5 -r 2k --secondary=no"	https://github.com/lh3/minimap2	https://arxiv.org/abs/1303.3997	"NeuSomatic,GATK"	"N/A, 4.1.7.0"	"o	NeuSomatic parameters (The version used for submission is not public.):
+_	Preprocess.py: --scan_maf 0.01 --min_mapq 1 --min_dp 3 --snp_min_af 0.06 --snp_min_bq 10 --snp_min_ao 3 --ins_min_af 0.06 --del_min_af 0.06 --del_merge_min_af 0.04 --ins_merge_min_af 0.04 --scan_window_size 10000 --add_extra_features --window_extend 10000 --max_cluster_size 1000 --num_splits 100
+_	postprocess.py: --postprocess_max_dist 10 
+_	call.py: --batch_size 20
+_	train.py: --coverage_thr 150 --batch_size 1000 --lr 0.01 --lr_drop_epochs 400 --max_epochs 1000 --boost_none 10 
+o	GATK parameters:
+_	HaplotypeCaller: --read-filter MappingQualityReadFilter --read-filter NotSecondaryAlignmentReadFilter --read-filter NotSupplementaryAlignmentReadFilter --pcr-indel-model AGGRESSIVE --native-pair-hmm-threads 1
+"	"o	NeuSomatic: https://github.com/bioinform/neusomatic
+o	GATK: https://gatk.broadinstitute.org/hc/en-us
+"	"o	NeuSomatic: Sahraeian, S. M. E. et al. Deep convolutional neural networks for accurate somatic mutation detection. Nat. Commun. 10, 1041 (2019).
+o	GATK HaplotypeCaller: Poplin, R. et al. Scaling accurate genetic variant discovery to tens of thousands of samples. Preprint at https://www.bioRxiv.org/content/10.1101/201178v2 (2018).
+"	"The CNN output yields classification scores for variant-type classification (4 classes: None/Insertion/Deletion/SNP),
+ length classification (0 for non-variants, 1 for SNPs and 1-base deletions, 2 and >=3 for INDELs), and genotype (0/0, 0/1, 1/1, 1/2). Based on these predictions, a variant will be reported along with its quality score for each candidate site. We further resolve the complex, multi-allelic, and large indels in the post processing steps. Variants with quality scores larger than 0.7 are reported as PASS calls."		"We used the extended version of the convolutional neural network (CNN) framework in NeuSomatic to the germline variant calling for this submission.
+ NeuSomatic uses a novel summarization of tumor/normal alignment information as a set of input matrices that can be adopted to efficiently train models that learn how to effectively differentiate true somatic mutations from artifacts. For the precisionFDA truth challenge v2, instead of the input channels devoted to the tumor/normal samples, we used a set of input channels for the input sample. As in NeuSomatic, these channels capture the bases frequencies around a candidate variant, as well as some alignment information such as coverage, base quality, mapping quality, strand-bias, and clipping information for reads supporting different bases. We also used separate channels to record information reported by GATK HaplotypeCaller, namely one channel that defines whether GATK HaplotypeCaller has called this variant, and four channels to capture the Genotype Quality (GQ) and the reported genotype of the variant. The same network is used as in NeuSomatic, but with an additional classifier that predicts the genotype (from four classes of 0/0, 0/1, 1/1, and 1/2)."
+Roche Sequencing Solutions	JBBK0	RN-Illumina-PacBio	"BWA, minimpa2"	"0.7.15, 2.17"	"bwa mem -M,  -a -z 400,50 -k 19 -O 5,56 -E 4,1 -B 5 -r 2k --secondary=no"	https://sourceforge.net/projects/bio-bwa/files/	https://arxiv.org/abs/1303.3997	"NeuSomatic, GATK, Picard"	"N/A, 4.1.7.0,2.22.4"	"o	NeuSomatic parameters (The version used for submission is not public.):
+_	Preprocess.py: --scan_maf 0.01 0.01 --min_mapq 10 1 --min_dp 5 3 --snp_min_af 0.06 0.06 --snp_min_bq 10 --snp_min_ao 3 3 --ins_min_af 0.03 0.06 --del_min_af 0.03 0.06 --del_merge_min_af 0 0.04 --ins_merge_min_af 0 0.04 --scan_window_size 10000 --add_extra_features --window_extend 10000 --max_cluster_size 1000 --num_splits 100
+_	postprocess.py: --postprocess_max_dist 10 
+_	call.py: --batch_size 20 --multi_bam_i 0 1
+_	train.py: --coverage_thr 150 --batch_size 1000 --lr 0.01 --lr_drop_epochs 400 --max_epochs 1000 --n_multi_bam 2 --boost_none 10 
+o	GATK parameters:
+_	HaplotypeCaller:
+¥	Illumina: --native-pair-hmm-threads 1
+¥	PacBio: --read-filter MappingQualityReadFilter --read-filter NotSecondaryAlignmentReadFilter --read-filter NotSupplementaryAlignmentReadFilter --pcr-indel-model AGGRESSIVE --native-pair-hmm-threads 1
+"	"o	NeuSomatic: https://github.com/bioinform/neusomatic
+o	GATK: https://gatk.broadinstitute.org/hc/en-us
+"	"	NeuSomatic: Sahraeian, S. M. E. et al. Deep convolutional neural networks for accurate somatic mutation detection. Nat. Commun. 10, 1041 (2019).
+	GATK HaplotypeCaller: Poplin, R. et al. Scaling accurate genetic variant discovery to tens of thousands of samples. Preprint at https://www.bioRxiv.org/content/10.1101/201178v2 (2018).
+"	"The CNN output yields classification scores for variant-type classification 
+(4 classes: None/Insertion/Deletion/SNP), length classification (0 for non-variants, 1 for SNPs and 1-base deletions, 2 and >=3 for INDELs), and genotype (0/0, 0/1, 1/1, 1/2). Based on these predictions, a variant will be reported along with its quality score for each candidate site. We further resolve the complex, multi-allelic, and large indels in the post processing steps. Variants with quality scores larger than 0.7 are reported as PASS calls. "		"We used the extended version of the convolutional neural network (CNN) framework in NeuSomatic to the germline variant calling (for multi-BAMs) for this submission.
+ NeuSomatic uses a novel summarization of tumor/normal alignment information as a set of input matrices that can be adopted to efficiently train models that learn how to effectively differentiate true somatic mutations from artifacts. For the precisionFDA truth challenge v2, instead of the input channels devoted to the tumor/normal samples, we used a set of input channels for the input sample. When we have multiple alignment BAMs as input (like here where we have Illumina and PacBio BAMs), we devote a set of independent input channels for each BAM. As in NeuSomatic, for each alignment BAM input, these channels capture the bases frequencies around a candidate variant, as well as some alignment information such as coverage, base quality, mapping quality, strand-bias, and clipping information for reads supporting different bases. The channels are aligned across BAM files, such that the bases in each column correspond to the same alignment column in all input BAMs. We also used separate channels to record information reported by GATK HaplotypeCaller for PacBio and Illumina, namely one channel that defines whether GATK HaplotypeCaller has called this variant, and four channels to capture the Genotype Quality (GQ) and the reported genotype of the variant. The same network is used as in NeuSomatic, but with an additional classifier that predicts the genotype (from four classes of 0/0, 0/1, 1/1, and 1/2)."
+Roche Sequencing Solutions	IA789	RN-Illumina-PacBio-ONT	"BWA, Minimap2, minimap2"	"0.7.15,2.17,2.17"	"bwa mem -M,  -a -z 400,50 -k 19 -O 5,56 -E 4,1 -B 5 -r 2k --secondary=no, 2.17, -a -z 600,200 -x map-ont"	https://sourceforge.net/projects/bio-bwa/files/	https://arxiv.org/abs/1303.3997	"NeuSomatic, GATK, Picard"	"N/A, 4.1.7.0,2.22.4"	"o	NeuSomatic parameters (The version used for submission is not public.):
+_	Preprocess.py: --scan_maf 0.01 0.01 0.1 --min_mapq 10 1 10 --min_dp 5 3 5 --snp_min_af 0.06 0.06 0.1 --snp_min_bq 10 --snp_min_ao 3 3 5 --ins_min_af 0.03 0.06 0.2 --del_min_af 0.03 0.06 0.2 --del_merge_min_af 0 0.04 0.1 --ins_merge_min_af 0 0.04 0.1 --scan_window_size 10000 --add_extra_features --window_extend 10000 --max_cluster_size 1000 --num_splits 100
+_	postprocess.py: --postprocess_max_dist 10 
+_	call.py: --batch_size 20 --multi_bam_i 0 1
+_	train.py: --coverage_thr 150 --batch_size 1000 --lr 0.01 --lr_drop_epochs 400 --max_epochs 1000 --n_multi_bam 3 --boost_none 10 
+o	GATK parameters:
+_	HaplotypeCaller:
+¥	Illumina: --native-pair-hmm-threads 1
+¥	PacBio: --read-filter MappingQualityReadFilter --read-filter NotSecondaryAlignmentReadFilter --read-filter NotSupplementaryAlignmentReadFilter --pcr-indel-model AGGRESSIVE --native-pair-hmm-threads 1
+"	"o	NeuSomatic: https://github.com/bioinform/neusomatic
+o	GATK: https://gatk.broadinstitute.org/hc/en-us
+"	"	NeuSomatic: Sahraeian, S. M. E. et al. Deep convolutional neural networks for accurate somatic mutation detection. Nat. Commun. 10, 1041 (2019).
+	GATK HaplotypeCaller: Poplin, R. et al. Scaling accurate genetic variant discovery to tens of thousands of samples. Preprint at https://www.bioRxiv.org/content/10.1101/201178v2 (2018).
+"	"The CNN output yields classification scores for variant-type classification (4 classes: None/Insertion/Deletion/SNP),
+ length classification (0 for non-variants, 1 for SNPs and 1-base deletions, 2 and >=3 for INDELs), and genotype (0/0, 0/1, 1/1, 1/2). Based on these predictions, a variant will be reported along with its quality score for each candidate site. We further resolve the complex, multi-allelic, and large indels in the post processing steps. Variants with quality scores larger than 0.7 are reported as PASS calls. "		"We used the extended version of the convolutional neural network (CNN) framework in NeuSomatic to the germline variant calling (for multi-BAMs) for this submission. 
+NeuSomatic uses a novel summarization of tumor/normal alignment information as a set of input matrices that can be adopted to efficiently train models that learn how to effectively differentiate true somatic mutations from artifacts. For the precisionFDA truth challenge v2, instead of the input channels devoted to the tumor/normal samples, we used a set of input channels for the input sample. When we have multiple alignment BAMs as input (like here where we have Illumina, PacBio, and ONT BAMs), we devote a set of independent input channels for each BAM. As in NeuSomatic, for each alignment BAM input, these channels capture the bases frequencies around a candidate variant, as well as some alignment information such as coverage, base quality, mapping quality, strand-bias, and clipping information for reads supporting different bases. The channels are aligned across BAM files, such that the bases in each column correspond to the same alignment column in all input BAMs. We also used separate channels to record information reported by GATK HaplotypeCaller for PacBio and Illumina, namely one channel that defines whether GATK HaplotypeCaller has called this variant, and four channels to capture the Genotype Quality (GQ) and the reported genotype of the variant. The same network is used as in NeuSomatic, but with an additional classifier that predicts the genotype (from four classes of 0/0, 0/1, 1/1, and 1/2)."
+TryHard	13678	Winnowmap-bwamem-deepvariant	"BWA, winnowmap"	"default, 1.01"	"default,default"	"https://github.com/lh3/bwa, https://github.com/marbl/Winnowmap"	https://doi.org/10.1093/bioinformatics/btaa435	Deepvariant	0.10.0	default					
+TryHard	PGXA4	bwamem-deepvariant	BWA	default	default 	https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3997	Deepvariant	0.10.0	default					
+TryHard	C6JUX	winnowmap-deepvariant	winnowmap	1.01	default 	https://github.com/marbl/Winnowmap	https://doi.org/10.1093/bioinformatics/btaa435								
+Wang Genomics Lab	Y8QR8	PacBio NanoCaller	minimap2	2.17	"-a -x map-pb \
+        -k 19 \
+        -O 5,56 \
+        -E 4,1 \
+        -B 5 \
+        -z 400,50 \
+        -r 2k \
+        --eqx \
+        --secondary=no
+"	https://github.com/lh3/minimap2	https://doi.org/10.1093/bioinformatics/bty191								
+Wang Genomics Lab	XV7ZN	ONT NanoCaller Clair Medaka Ensemble	minimap2	2.17	"-a -z 600,200 -x map-ont "	https://github.com/lh3/minimap2	https://doi.org/10.1093/bioinformatics/bty191	"NanoCaller, Clair, medaka"	"v.0.1.0, N/A, N,A"		"1.	NanoCaller developed by our lab
+Code: https://github.com/WGLab/NanoCaller (specifically we used v.0.1.0 available at https://github.com/WGLab/NanoCaller/releases/tag/v0.1.0)
+2. Clair
+Code: https://github.com/HKU-BAL/Clair
+3. medaka
+https://nanoporetech.github.io/medaka/index.html"	"bioarxiv link: https://www.biorxiv.org/content/10.1101/2019.12.29.890418v3
+doi: https://doi.org/10.1101/2019.12.29.890418
+Paper: Luo, R., Wong, C., Wong, Y. et al. Exploring the limit of using a deep neural network on pileup data for germline variant calling. Nat Mach Intell 2, 220Ð227 (2020)
+doi: https://doi.org/10.1038/s42256-020-0167-4
+"	"We used majority voting between three variant callers to determine variant calls. 
+Quality scores from QUAL field from each variant caller were min-max standardized, and for a given variant call, we assigned it a quality score by taking sum of quality of scores of corresponding variant calls from each variant caller, and dividing it by 3 (if a variant caller did not make any call at a certain genomic position we gave it a quality score of 0)."		"Our internal testing on v4.2 benchmark using RTG vcfeval showed that NanoCaller performs better than medaka and Clair for predicting SNPs on MHC and difficult to map regions, and performs slightly worse than the ensemble. 
+Whereas for indel calling, NanoCaller does not perform as well as other variant callers.
+
+We believe that NanoCaller is able to achieve such high performance for SNP calling because we introduced a novel method of SNP prediction which exploits the long length of the reads and incorporates haplotype information in a deep learning model to predict SNPs. Typically, variant callers such as DeepVariant and Clair, use local information from pileups of bases immediately around a candidate site to determine a variant call. In NanoCaller, we ignore this information, and instead look at the pileups of other SNP sites which we consider highly likely to be heterozygous, that share the same long reads as a given candidate site. The basic idea is this: if a candidate site is a true variant, then if we group the reads at the candidate site according to which base they support, we should see that such grouping of reads is consistent with the haplotype structure of other SNP sites that share the same reads. This allows us to ignore false alleles at a given candidate site if the reads that support the false allele do not consistently support same set of alleles at other SNP sites. Please refer to our bioarxiv paper for more details.
+
+"
+Sentieon	KXBR8	Illumina short-read-data-only submission	Sention BWA	201911	-M -K 10000000	www.sentieon.com		Sentieon DNAscoper	201911	--dbsnp $DBSNP - pcr_indel_model none	www.sentieon.com		Sentieon DNAscope		"For this challenge, we developed modifications to Sentieon DNAscope to accommodate PacBio HIFI reads. Due to PacBio HIFIÕs much longer read length, we updated the local assembly and pair-hmm algorithm in DNAscope to examine larger region, hence taking full account of local environment and indel noise characteristics in HIFI reads. "
+Sentieon	EIUT6	PacBio HIFI only submission	pbmm2	1.3.0	align -L 0.1 -c 0 -- preset CCS --sort	"https://github.com/PacificBiosciences/pbmm2
+"	https://doi.org/10.1093/bioinformatics/bty191	Sentieon DNAscoper - PacBio hiFi					Sentieon DNAscope		"For this challenge, we developed modifications to Sentieon DNAscope to accommodate PacBio HIFI reads. Due to PacBio HIFIÕs much longer read length, we updated the local assembly and pair-hmm algorithm in DNAscope to examine larger region, hence taking full account of local environment and indel noise characteristics in HIFI reads. "
+Sentieon	W91C1	Combination of Illumina and PacBio HIFI submission	"Sentieon BWA, pbmm2"	"201911,1.3.0"	"-M -K 10000000, align -L 0.1 -c 0 --preset CCS --sort"	"www.sentieon.com, https://github.com/PacificBiosciences/pbmm2
+"	https://doi.org/10.1093/bioinformatics/bty191	"Sentieon DNAscope, Senteion DNAscope- PacBio HiFi"	"201911, N/A"	--dbsnp $DBSNP - pcr_indel_model none	www.sentieon.com		Sentieon DNAscope		"First, we used Sentieon DNAscope to produce variants for Illumina short reads and PacBio HIFI long reads, respectively. This step produced the feature representation of all potential variants from each technology. Second, a machine-learning model was developed and trained based on the concatenated feature vectors from both technologies. The trained model effectively overcomes the limitation of each technology, e.g. low-complexity regions for Illumina short-reads and homopolymer/tandem-repeat regions for PacBio HIFI. The final result drastically reduced the number of total errors from either individual technology. "
+Sentieon	ASJT6	PacBio HIFI only submission Model2	pbmm2	1.3.0	align -L 0.1 -c 0 -- preset CCS --sort	"https://github.com/PacificBiosciences/pbmm2
+"	https://doi.org/10.1093/bioinformatics/bty191	Sentieon DNAscoper - PacBio hiFi					Sentieon DNAscope		
+Sentieon	YBE9U	Combination of Illumina and PacBio HIFI submission Model2	"Sentieon BWA, pbmm2"	"201911,1.3.0"	"-M -K 10000000, align -L 0.1 -c 0 --preset CCS --sort"	"www.sentieon.com, https://github.com/PacificBiosciences/pbmm2
+"	https://doi.org/10.1093/bioinformatics/bty191	"Sentieon DNAscope, Senteion DNAscope- PacBio HiFi"	"201911, N/A"	--dbsnp $DBSNP - pcr_indel_model none	www.sentieon.com		Sentieon DNAscope		"First, we used Sentieon DNAscope to produce variants for Illumina short reads and PacBio HIFI long reads, respectively. This step produced the feature representation of all potential variants from each technology. Second, a machine-learning model was developed and trained based on the concatenated feature vectors from both technologies. The trained model effectively overcomes the limitation of each technology, e.g. low-complexity regions for Illumina short-reads and homopolymer/tandem-repeat regions for PacBio HIFI. The final result drastically reduced the number of total errors from either individual technology. "
+Sentieon	CZA1Y	"Combination of Illumina, PacBio HIFI, and Oxford Nanopore submission Model2"	"Sentieon BWA, pbmm2, minimap2"	"201911,1.2.0,2.16"	"-M-K 10000000, align -L 0.1 -c 0--preset CCS--sort, -a-z 600,200 -x map -ont"	"www.sentieon.com, https://github.com/PacificBiosciences/pbmm2, https://github.com/lh3/minimap2
+"	https://doi.org/10.1093/bioinformatics/bty191	"Sentieon DNAscope, Senteion DNAscope- PacBio HiFi, MAFFT"	"201911,N/A, 7.407"	"--dbsnp $DBSNP -pcr_indel_model none; N/A; Ò--referenceSequenceID 
+6 --max_gap_length 1000000 --doProduce_pseudoSample 1 --doProduce_separatedVCF 0Ó
+"	"www.sentieon.com, https://mafft.cbrc.jp/alignment/software/"		Sentieon DNAscope		"We developed a machine learning approach to combine the three call results from the three technologies: 1. we applied Sentieon DNAscope on the Illumina reads; 2. We applied Sentieon DNAscope Ð PacBio HiFi on the PacBio HiFi reads; 3. We employed Oxford Nanopore reads and Illumina reads to phase the variant call results from PacBio HiFi reads, partitioned the HiFi reads into two phases using the phased variants, then assembled the HiFi reads in each partition, and finally called the variants with the phased assembled contigs using MAFFT. With these three call sets, we applied a machine learning approach to determine the final VCF output. "
+Sentieon	WX8VK	"Combination of Illumina, PacBio HIFI, and Oxford Nanopore submission"	"Sentieon BWA, pbmm2, minimap2"	"201911,1.2.0,2.16"	"-M-K 10000000, align -L 0.1 -c 0--preset CCS--sort, -a-z 600,200 -x map -ont"	"www.sentieon.com, https://github.com/PacificBiosciences/pbmm2, https://github.com/lh3/minimap2
+"		"Sentieon DNAscope, Senteion DNAscope- PacBio HiFi, MAFFT"	"201911,N/A, 7.407"	"--dbsnp $DBSNP -pcr_indel_model none; N/A; Ò--referenceSequenceID 
+6 --max_gap_length 1000000 --doProduce_pseudoSample 1 --doProduce_separatedVCF 0Ó
+"	"www.sentieon.com, https://mafft.cbrc.jp/alignment/software/"		Sentieon DNAscope		"We developed a machine learning approach to combine the three call results from the three technologies: 1. we applied Sentieon DNAscope on the Illumina reads; 2. We applied Sentieon DNAscope Ð PacBio HiFi on the PacBio HiFi reads; 3. We employed Oxford Nanopore reads and Illumina reads to phase the variant call results from PacBio HiFi reads, partitioned the HiFi reads into two phases using the phased variants, then assembled the HiFi reads in each partition, and finally called the variants with the phased assembled contigs using MAFFT. With these three call sets, we applied a machine learning approach to determine the final VCF output. "
+Genomics Division at ITER	SEX9X	ITER (v1) - Illumina	BWA	0.7.15		https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3997	HaplotypeCaller	GATK 4.1.4.0		https://github.com/genomicsITER-developers/wdl/tree/master/WGSGermlineSNPsIndels.		SNP/Indel recalibration		
+Genomics Division at ITER	NFT0L	ITER (v2) - Illumina filtered	BWA	0.7.15		https://github.com/lh3/bwa	https://arxiv.org/abs/1303.3997	HaplotypeCaller	GATK 4.1.4.0		https://github.com/genomicsITER-developers/wdl/tree/master/WGSGermlineSNPsIndels.		SNP/Indel recalibration; PASS; QD; MQ		
+Genomics Division at ITER	23O09	ITER (v3) - Illumina + PacBio + ONT	"BWA, Minimap2"	"0.7.15,2.17"		"https://github.com/lh3/bwa, https://github.com/lh3/minimap2"	https://arxiv.org/abs/1303.3997; https://doi.org/10.1093/bioinformatics/bty191	"HaplotypeCaller, Longshot"	"GATK 4.1.4.0, v0.4.1"		https://github.com/genomicsITER-developers/wdl/tree/master/WGSGermlineSNPsIndels.		"SNP/Indel recalibration, Fitlong v0.2.0"		
+Genomics Division at ITER	QUE7Q	ITER (v4) - Illumina + PacBio + ONT filtered	"BWA, Minimap2"	"0.7.15,2.17"		"https://github.com/lh3/bwa, https://github.com/lh3/minimap2"	https://arxiv.org/abs/1303.3997; https://doi.org/10.1093/bioinformatics/bty191	"HaplotypeCaller, Longshot"	"GATK 4.1.4.0, v0.4.1"		https://github.com/genomicsITER-developers/wdl/tree/master/WGSGermlineSNPsIndels.		"SNP/Indel recalibration;PASS;QD;MQ, Fitlong v0.2.0; PASS; QUAL"		
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															
+															

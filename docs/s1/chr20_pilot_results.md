@@ -37,3 +37,16 @@ The change from run A (v4.2.1) to run B (v5.0q), decomposed with the tool's attr
 - In these callsets, the large metric drops under v5.0q come almost entirely from what v5.0q adds (new benchmark regions, with their truth variants), not from re-judging calls that both benchmarks assess. Within the shared region, about 99.98% of query verdicts are unchanged.
 - If this holds genome-wide, **H2 (the primary hypothesis) is likely not supported** by its median arm, and it would be reported as a negative result. The context arm is still untested.
 - The decomposition itself is not a pre-registered outcome. It is added to the protocol before freeze as a descriptive outcome, marked as added after this pilot.
+
+## Per-context shared-region flip rates (run 51137642735)
+
+Membership rule as recorded in the protocol draft: overlap for each context; H1 `NON_DIFFICULT` means full containment in notinalldifficultregions.
+
+| Submission | H1 DIFFICULT | H1 NON_DIFFICULT | Ratio | Highest single context |
+|---|---|---|---|---|
+| K33QJ | 10 / 18,382 (0.054%) | 1 / 63,577 (0.002%) | ~35× | TANDEM_REPEAT 7 / 4,528 (0.155%) |
+| 8H0ZB | 12 / 18,360 (0.065%) | 1 / 63,569 (0.002%) | ~41× | TANDEM_REPEAT 7 / 4,522 (0.155%) |
+| 32LOW | 21 / 18,639 (0.113%) | 1 / 63,583 (0.002%) | ~72× | TANDEM_REPEAT 12 / 4,532 (0.265%) |
+| Y8QR8 | 34 / 16,169 (0.210%) | 2 / 63,162 (0.003%) | ~66× | TANDEM_REPEAT 15 / 4,183 (0.359%) |
+
+Development reading: flips concentrate in difficult contexts (consistent with H1; the NON_DIFFICULT counts are 1–2 events, so the ratios are very imprecise). No context reaches the 1% of H2's context arm; the maximum is 0.36%. H2 thresholds are unchanged.
