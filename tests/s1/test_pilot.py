@@ -140,3 +140,18 @@ def test_every_truth_and_reference_file_is_pinned():
     specs += [t[k] for t in cfg["truths"].values() for k in ("vcf", "tbi", "bed")]
     for spec in specs:
         assert spec.get("md5") or len(spec.get("sha256") or "") == 64, spec["url"]
+
+
+def test_happy_totals_reads_hap_py_summary_csv(tmp_path):
+    spec = importlib.util.spec_from_file_location("run_chr20_pilot", ROOT / "scripts" / "s1" / "run_chr20_pilot.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    csv_path = tmp_path / "summary.csv"
+    header = ("Type,Filter,TRUTH.TOTAL,TRUTH.TP,TRUTH.FN,QUERY.TOTAL,QUERY.FP,QUERY.UNK,FP.gt,FP.al,"
+              "METRIC.Recall,METRIC.Precision\n")
+    csv_path.write_text(header
+                        + "INDEL,ALL,10,8,2,12,1,3,0,0,0.8,0.9\n"
+                        + "INDEL,PASS,10,7,3,11,1,3,0,0,0.7,0.9\n"
+                        + "SNP,ALL,100,99,1,105,4,2,0,0,0.99,0.96\n"
+                        + "SNP,PASS,100,98,2,104,3,2,0,0,0.98,0.97\n")
+    assert mod.happy_totals(csv_path) == {"TRUTH:TP": 107, "TRUTH:FN": 3, "QUERY:FP": 5}

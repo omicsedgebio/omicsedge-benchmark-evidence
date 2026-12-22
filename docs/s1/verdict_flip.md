@@ -52,3 +52,19 @@ Every `UNRESOLVED` row carries an `unresolved_reason`. `summary.json` counts the
 | `NON_ACGTN` | REF or ALT has characters other than ACGTN |
 
 Reasons are diagnostic only. They do not change which events are linked. Changing which classes are keyed changes the identity rule version and is recorded in the protocol before freeze.
+
+## Attribution (tool 0.4.0)
+
+`summary.json["attribution"]` splits each run's TP, FP and FN counts per side by where they come from, relative to the other run. Every event lands in exactly one category, so the categories add up to that run's total.
+
+| Category | Meaning |
+|---|---|
+| `SAME_VERDICT` | shared region, linked, same verdict in both runs |
+| `FLIP_FROM_<v>` | shared region, linked, the other run gave core verdict `<v>` |
+| `NEWLY_ASSESSED` | shared region, linked, the other run gave a non-core decision (e.g. `UNK`) |
+| `EVENT_ONLY_IN_RUN` | shared region, but the event exists only in this run (e.g. a truth variant added or removed) |
+| `REGION_ONLY_IN_RUN` | inside this run's benchmark regions only |
+| `BORDER_OR_OUTSIDE` | straddles a region boundary, or outside both region sets |
+| `UNRESOLVED` / `DUPLICATE` | cannot be keyed or linked (see above) |
+
+This separates "the benchmark re-judged the same calls" from "the benchmark covers new regions or new truth variants". The pilot lists these totals next to hap.py's own TRUTH.TP, TRUTH.FN and QUERY.FP. They are counted at different granularity (per record-side here, per variant in hap.py), so small differences are expected and reported, not hidden.

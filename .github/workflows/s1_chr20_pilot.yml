@@ -109,6 +109,12 @@ jobs:
               h = r.get("happy", {})
               t = lambda k: h.get(k, {}).get("wall_seconds", "")
               print(f"| {r['submission_id']} | {r['status']} | {t('v4.2.1')} | {t('v5.0q')} | {r.get('shared_region_flip_rate', '')} |")
+          print("\n## Where v5.0q's FN and FP come from (run B attribution)\n")
+          for r in s["submissions"]:
+              att = r.get("attribution", {}).get("B", {})
+              for key in ("TRUTH:FN", "QUERY:FP"):
+                  if key in att:
+                      print(f"- {r['submission_id']} {key}: {att[key]}")
           PY
 
       - name: Upload pilot outputs
