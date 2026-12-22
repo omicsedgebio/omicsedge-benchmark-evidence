@@ -686,7 +686,7 @@ M6  Automated release pipeline    not started
 
 ## Study S1: benchmark verdict stability (in development)
 
-> **Status: IN DEVELOPMENT. Protocol not yet frozen. No confirmatory result exists.**
+> **Status: protocol FROZEN (v1.0, 2026-12-22, tag `s1-protocol-v1.0`). No confirmatory result exists yet.**
 
 S1 asks how often a variant call's benchmark verdict (TP / FP / FN) changes
 when the same callset is compared against two GIAB HG002 truth versions,
@@ -714,7 +714,9 @@ Current state:
   before then.
 - **Protocol.** Version 1.0 is at
   [`docs/s1/protocol_v1.0.md`](docs/s1/protocol_v1.0.md), with the earlier draft kept as
-  history. It will be frozen and tagged before the genome-wide confirmatory run. Its decision
+  history. It was frozen on 2026-12-22, before any non-chr20 output existed. The lock
+  ([`docs/s1/s1_protocol.lock`](docs/s1/s1_protocol.lock)) can be verified with
+  `python scripts/s1/freeze_s1_protocol.py --check`. Its decision
   thresholds are set in the draft and are not changed in light of pilot
   figures.
 - **ML is not part of S1.** Predicting which verdicts are fragile is planned as a separate

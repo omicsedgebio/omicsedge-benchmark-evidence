@@ -55,10 +55,20 @@ def load_freeze():
     return mod
 
 
-def test_s1_protocol_is_not_frozen_yet():
+def test_s1_protocol_is_frozen_and_lock_verifies():
     fz = load_freeze()
-    assert fz.check() == [f"{fz.LOCK} does not exist: the S1 protocol is not frozen"]
+    assert fz.check() == []
+    lock = (ROOT / fz.LOCK).read_text()
+    assert "status=FROZEN_S1_PROTOCOL" in lock and "docs/s1/protocol_v1.0.md_sha256=" in lock
+
+
+def test_write_refused_unless_stage_frozen(tmp_path, monkeypatch):
+    fz = load_freeze()
+    (tmp_path / "config/s1").mkdir(parents=True)
+    (tmp_path / "config/s1/genome.json").write_text('{"stage": "pre-freeze"}')
+    monkeypatch.setattr(fz, "REPO_ROOT", tmp_path)
     assert fz.main(["--write", "--approved-by", "x", "--date", "2026-12-22"]) == 2
+    assert not (tmp_path / fz.LOCK).exists()
 
 
 def test_lock_detects_change_and_addition(tmp_path):

@@ -1,7 +1,7 @@
 {
   "config_version": "0.1.0",
   "study": "S1 benchmark verdict stability",
-  "stage": "pre-freeze",
+  "stage": "frozen",
   "statement": "Genome-wide S1 config. chr20 is the development chromosome and is excluded from every confirmatory output. No non-chr20 output may be produced before the protocol freeze (protocol section 7).",
   "assembly": "GRCh38",
   "dev_contig": "chr20",
