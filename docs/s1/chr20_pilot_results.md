@@ -77,7 +77,7 @@ This suggests the Q1 rate is not an artefact of one engine.
 | 8H0ZB | 48 / 82,461 (0.058%) | 257 / 92,930 (0.28%) | 105, 21 |
 | 32LOW | 50 / 82,732 (0.060%) | 392 / 93,982 (0.42%) | 86, 28 |
 
-- **Direction.** About 95% of engine flips run hap.py FP/FN → aardvark TP. aardvark credits matches that hap.py with vcfeval does not.
+- **Direction.** 89–99% of engine flips run hap.py FP/FN → aardvark TP. aardvark credits matches that hap.py with vcfeval does not.
   - This is a difference in matching behaviour. It does not show which engine is right.
 - **Where they fall.** Engine flips concentrate in difficult contexts.
   - On v4.2.1, 32–136 query flips fall in DIFFICULT and 4–22 in NON_DIFFICULT.
@@ -88,7 +88,7 @@ This suggests the Q1 rate is not an artefact of one engine.
 
 ### Reading (development-only)
 
-On this pilot, engine flips are about 2–14× larger than truth-version flips. This points against H3 ("engine flips smaller than truth flips").
+On this pilot, engine flips on v4.2.1 are about 2–6× the truth-version flips (query side, per callset). This points against H3 ("engine flips smaller than truth flips").
 - Thresholds and the H3 rule are unchanged; the confirmatory run decides.
 - The rates above use different units (Q1 per record, Q2 per allele). From this run onward the runner also reports the hap.py truth-version rate in the allele-level unit (`happy_truth_version_allele_level`), so H3 compares like with like.
 
