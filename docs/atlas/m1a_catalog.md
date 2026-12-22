@@ -1,6 +1,6 @@
 # M1A — Bounded Public Data Catalog Pilot
 
-Status: **IMPLEMENTATION READY / CANONICAL CLOUD PILOT PENDING REVIEW**
+Status: **CANONICAL PILOT COMPLETE AND ARCHIVED (2026-12-22)**
 
 M1A builds and validates the metadata-discovery core of the M1 Public Data
 Catalog against a small ENA pilot. It is not an Evidence Atlas release, does
@@ -150,3 +150,23 @@ artifact zip, `provenance.json` (run, attempt, commit, workflow blob SHA,
 artifact digest, per-file sha256) and `SHA256SUMS`. The workflow then
 downloads the assets again and checks them. An existing archive tag is never
 replaced.
+
+## Canonical pilot record
+
+| Field | Value |
+|---|---|
+| Source run | [51099729268](https://github.com/omicsedgebio/omicsedge-benchmark-evidence/actions/runs/51099729268), attempt 1, `workflow_dispatch` on `main` |
+| Commit | `4e08d4a8e9373313ad693be7b46cd3b1c78effe3` |
+| Workflow blob | `.github/workflows/m1a_catalog_discovery.yml` at `8e1812eaf524a9dbc2a008f28a558ab1e1575dcf` |
+| Frozen checks | v1 freeze (72 locked artifacts) and M0 lock passed before and after discovery |
+| Offline tests | 330 passed |
+| `NORMALIZED` | 400 records fetched, 400 unique run accessions, 0 duplicates within or across scopes |
+| `SOURCE_REPORTED_DISCOVERED` | 12,617,482 (sum of ENA `/count` aggregates over the pilot scopes; not enumerated) |
+| `UNRESOLVED` | 786 metadata fields, 220 technology records; 0 missing or multiple sample/study IDs |
+| Lifecycle | every record `PUBLIC_DATA_CATALOG` / `CATALOGUED`; no promotion |
+| Artifact | 20 files, 5,374,110 bytes, JSON/JSONL/TSV only; zip sha256 `48174d12c6a2bd4418780b59313f9fa8bfce4901baf84487c8414eba3d72cecd` |
+| Archive | pre-release [`archive/m1a-pilot-51099729268`](https://github.com/omicsedgebio/omicsedge-benchmark-evidence/releases/tag/archive/m1a-pilot-51099729268) (archive run [51102824205](https://github.com/omicsedgebio/omicsedge-benchmark-evidence/actions/runs/51102824205)); `provenance.json` sha256 `3140f5fe87dbc6266d682c0812d412728f1f5361f27cc27c9576c8b44c060a6e` |
+
+Live ENA counts change over time, so a repeat run reproduces the procedure,
+not these exact numbers. This record closes M1A. M1B (full metadata catalog
+with windowed queries, reconciliation and recovery) has not started.
