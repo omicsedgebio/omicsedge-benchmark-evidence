@@ -31,6 +31,7 @@ from pathlib import Path
 
 from evidence_atlas.s1 import TOOL_VERSION
 from evidence_atlas.s1.contexts import context_flip_rates
+from evidence_atlas.s1.engines import ENGINE_IDENTITY_RULE, engine_flip_breakdown, read_aardvark, to_allele_level
 from evidence_atlas.s1.pilot import (
     PilotConfigError,
     check_digest,
@@ -228,6 +229,32 @@ def happy(base: list[str], truth: Path, query: Path, bed: Path, ref: Path, sdf: 
     return {"argv": [str(a) for a in argv], "wall_seconds": round(time.monotonic() - t0, 1)}
 
 
+def setup_aardvark(cfg: dict, work: Path, inputs: list[dict]) -> tuple[Path, dict]:
+    """Download the sha256-pinned aardvark release binary and extract it."""
+    import tarfile
+
+    spec = cfg["engines"]["aardvark"]
+    tgz = fetch_pinned(spec, work / "tools" / "aardvark.tar.gz", inputs, "engine:aardvark")
+    dest = work / "tools" / "aardvark"
+    dest.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(tgz) as tar:
+        tar.extractall(dest, filter="data")
+    exe = next(p for p in dest.rglob("aardvark") if p.is_file())
+    exe.chmod(0o755)
+    return exe, {"aardvark_version_output": probe([exe, "--version"], all_lines=True),
+                 "aardvark_pin": spec["version"], "aardvark_sha256": spec["sha256"]}
+
+
+def aardvark(exe: Path, spec: dict, truth: Path, query: Path, bed: Path, ref: Path, out_dir: Path,
+             logs: Path, name: str) -> dict:
+    argv = [exe, *spec["args"], "--reference", ref, "--truth-vcf", truth, "--query-vcf", query,
+            "--regions", bed, "--output-dir", out_dir]
+    t0 = time.monotonic()
+    with (logs / f"{name}.stdout.log").open("w") as o, (logs / f"{name}.stderr.log").open("w") as e:
+        run(argv, stdout=o, stderr=e)
+    return {"argv": [str(a) for a in argv], "wall_seconds": round(time.monotonic() - t0, 1)}
+
+
 def happy_totals(summary_csv: Path) -> dict[str, int]:
     """hap.py's own TRUTH.TP / TRUTH.FN / QUERY.FP, SNP + INDEL, Filter=ALL.
 
@@ -278,12 +305,56 @@ def main(argv: list[str] | None = None) -> int:
         raise
 
 
+def compare_engines(cfg, exe, sid, truths, query, ref, work, out, logs, happy_runs, contexts) -> dict:
+    """Q2 (hap.py vs aardvark per truth) and aardvark's own truth-version comparison."""
+    spec = cfg["engines"]["aardvark"]
+    a, b = cfg["comparison"]["a"], cfg["comparison"]["b"]
+    av_runs, result = {}, {"status": "COMPARED", "aardvark": {}, "happy_vs_aardvark": {}}
+    for label, (tvcf, tbed) in truths.items():
+        od = work / "aardvark" / sid / label
+        result["aardvark"][label] = aardvark(exe, spec, tvcf, query, tbed, ref, od, logs, f"{sid}.{label}.aardvark")
+        summary_tsv = od / "summary.tsv"
+        if summary_tsv.exists():
+            shutil.copy2(summary_tsv, out / sid / f"aardvark_summary.{label}.tsv")
+        av_runs[label] = read_aardvark(od / "truth.vcf.gz", od / "query.vcf.gz", f"aardvark:{label}", cfg["assembly"])
+        hp_allele, expanded = to_allele_level(happy_runs[label])
+        regions = read_regions(tbed)
+        rows, summ = compare_runs(hp_allele, av_runs[label], regions, regions)
+        result["happy_vs_aardvark"][label] = {
+            "flip_rate": summ["shared_region_flip_rate"],
+            "flip_directions": summ["shared_region_flip_directions"],
+            "breakdown": engine_flip_breakdown(rows, expanded),
+            "link_counts": {k: v for k, v in _link_counts(rows).items()},
+            "unresolved_reasons": summ["unresolved_reasons"],
+            "contexts": context_flip_rates(rows, contexts)["rates"],
+        }
+    rows, summ = compare_runs(av_runs[a], av_runs[b], read_regions(truths[a][1]), read_regions(truths[b][1]))
+    result["aardvark_truth_version"] = {
+        "flip_rate": summ["shared_region_flip_rate"],
+        "attribution": summ["attribution"],
+        "contexts": context_flip_rates(rows, contexts)["rates"],
+    }
+    shutil.rmtree(work / "aardvark" / sid, ignore_errors=True)
+    return result
+
+
+def _link_counts(rows) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for r in rows:
+        k = f"{r['side']}:{r['region_class']}:{r['link_state']}"
+        counts[k] = counts.get(k, 0) + 1
+    return dict(sorted(counts.items()))
+
+
 def _pipeline(args, cfg, work, out, logs, inputs, started, t_start) -> int:
     base, runtime = setup_comparator(work)
     rtg_exe = work / "tools" / f"rtg-tools-{runtime['rtg_version']}" / "rtg"
     ref, sdf = prepare_reference(cfg, work, inputs, rtg_exe)
     truths = {label: prepare_truth(cfg, label, work, inputs) for label in cfg["comparison"]["order"]}
     contexts = prepare_contexts(cfg, work, inputs)
+    aardvark_exe, aardvark_runtime = setup_aardvark(cfg, work, inputs)
+    runtime.update(aardvark_runtime)
+    runtime["engine_identity_rule"] = ENGINE_IDENTITY_RULE
 
     submissions = []
     for sub in selected_submissions(cfg):
@@ -342,6 +413,11 @@ def _pipeline(args, cfg, work, out, logs, inputs, started, t_start) -> int:
                 "verdict_flip": {k: ours.get(k, 0) for k in ("TRUTH:TP", "TRUTH:FN", "QUERY:FP")},
             }
         record["reconciliation"] = recon
+        try:
+            record["engines"] = compare_engines(cfg, aardvark_exe, sid, truths, query, ref, work, out,
+                                                logs, {a: run_a, b: run_b}, contexts)
+        except Exception as exc:  # an engine failure is recorded, not fatal for the submission
+            record["engines"] = {"status": f"FAILED: {type(exc).__name__}: {exc}"}
         submissions.append(record)
         shutil.rmtree(work / "happy" / sid, ignore_errors=True)
 

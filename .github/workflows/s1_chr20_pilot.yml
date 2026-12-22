@@ -64,6 +64,11 @@ jobs:
           test "$status" -eq 0
           grep -Fx "S1_CHR20_PILOT_PASS" "$RUNNER_TEMP/s1_pilot.log"
 
+      - name: Header provenance check (ES3XW / J04SL)
+        if: always()
+        continue-on-error: true
+        run: python scripts/s1/header_provenance.py --out results/s1/chr20_pilot/header_provenance.json
+
       - name: Re-verify frozen artifacts
         if: always()
         run: |
@@ -77,7 +82,7 @@ jobs:
           from pathlib import Path
           root = Path("results/s1/chr20_pilot")
           files = [p for p in root.rglob("*") if p.is_file()] if root.exists() else []
-          allowed = (".json", ".tsv.gz", ".csv", ".log")
+          allowed = (".json", ".tsv.gz", ".tsv", ".csv", ".log")
           for p in files:
               assert p.name.endswith(allowed), f"unexpected output type: {p}"
           total = sum(p.stat().st_size for p in files)
@@ -121,6 +126,17 @@ jobs:
                       q = cr.get(g, {}).get("QUERY", {})
                       cells.append(f"{q.get('flips', '')}/{q.get('core_linked_events', '')}")
                   print(f"| {r['submission_id']} | " + " | ".join(cells) + " |")
+          print("\n## Engines: hap.py vs aardvark (allele level), and aardvark truth-version flips\n")
+          for r in s["submissions"]:
+              e = r.get("engines", {})
+              if e.get("status") != "COMPARED":
+                  print(f"- {r['submission_id']}: {e.get('status')}")
+                  continue
+              for label, v in e["happy_vs_aardvark"].items():
+                  q = v["flip_rate"]["QUERY"]
+                  print(f"- {r['submission_id']} {label}: engine flips QUERY {q['flips']}/{q['core_linked_events']}; {v['breakdown']}")
+              q = e["aardvark_truth_version"]["flip_rate"]["QUERY"]
+              print(f"- {r['submission_id']} aardvark v4.2.1->v5.0q QUERY flips {q['flips']}/{q['core_linked_events']}")
           print("\n## Where v5.0q's FN and FP come from (run B attribution)\n")
           for r in s["submissions"]:
               att = r.get("attribution", {}).get("B", {})

@@ -579,5 +579,34 @@
         "md5": "72ec3f7db18ef9318c64b1df271703fe"
       }
     ]
+  },
+  "engines": {
+    "aardvark": {
+      "version": "v1.3.0",
+      "url": "https://github.com/PacificBiosciences/aardvark/releases/download/v1.3.0/aardvark-v1.3.0-x86_64-unknown-linux-gnu.tar.gz",
+      "sha256": "12943b0d8d371d59ee109195f2fe398a38533d60cc9e5b3e81e3be0f09c2c6c2",
+      "licence": "MIT",
+      "pin_source": "GitHub release asset digest (API), retrieved 2026-12-22",
+      "args": [
+        "compare",
+        "--preset",
+        "small",
+        "--threads",
+        "2"
+      ]
+    }
+  },
+  "header_check": {
+    "submission_ids": [
+      "ES3XW",
+      "J04SL"
+    ],
+    "samples": [
+      "HG002",
+      "HG003",
+      "HG004"
+    ],
+    "url_template": "https://data.nist.gov/od/ds/ark:/88434/mds2-2336/submission_vcfs/{sid}/{sid}_{sample}.vcf.gz",
+    "purpose": "Resolve which submission the byte-identical ES3XW/J04SL HG002 VCF belongs to, from header provenance only."
   }
 }
