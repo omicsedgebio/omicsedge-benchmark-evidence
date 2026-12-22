@@ -171,3 +171,10 @@ For HG002 with v4.2.1 and hap.py, recompute aggregate SNP/INDEL precision and re
 - Confirm vcfdist and aardvark versions, licences, and vcfdist's phasing requirement.
 - Confirm current GitHub Actions free-tier limits for public repos.
 - Re-run the prior-art search right before freezing.
+
+## 16. Pre-freeze amendments to v0.1 (2026-12-22)
+- **Duplicate submission.** The NIST record lists J04SL and ES3XW HG002 VCFs with identical size and sha256. Rates are computed over unique callsets, deduplicated by sha256 (first ID in sorted order kept, both IDs recorded). HG002 pool: 63 unique callsets. Check HG003/HG004 the same way.
+- **HG002 training-sample caveat.** In Truth Challenge V2, HG002 and its v4.x benchmark were available to participants, while HG003/HG004 were blinded (to verify against the challenge paper). The v4.2.1-vs-v5.0q comparison (Q1) is HG002-only, so tuning toward v4.x could inflate v4.2.1 agreement. Proposed handling: (a) state it as a primary limitation; (b) pre-register a sensitivity analysis that compares flip rates between submissions whose methods report HG002-specific training or tuning and those that don't, with labels taken from `submission_methods.txt` and the paper, `UNRESOLVED` where unclear.
+- **v5.0q status.** GIAB's README calls v5.0q a draft, assembly-based benchmark under active development. The file md5s are pinned. If GIAB revises the files before freeze, the pinned version is used and the change is recorded.
+- **Pilot selection fixed.** Seed 20261222 and k=4 over the deduplicated pool give K33QJ, Y8QR8, 8H0ZB, 32LOW (`config/s1/chr20_pilot.json`).
+- **Reference build.** Atlas v1 already admitted these submissions as GRCh38 (`data/phase2/admitted_sources.tsv`). The pilot also checks each header for chr20 at the GRCh38 length.
