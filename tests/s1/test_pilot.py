@@ -179,3 +179,34 @@ def test_bad_contexts_are_rejected(mutate, needle):
     mutate(cfg)
     with pytest.raises(pilot.PilotConfigError, match=needle):
         pilot.validate_config(cfg)
+
+
+def test_aardvark_is_pinned_and_unpinned_is_rejected():
+    cfg = _cfg()
+    av = cfg["engines"]["aardvark"]
+    assert av["version"] == "v1.3.0" and av["licence"] == "MIT"
+    assert av["sha256"] == "12943b0d8d371d59ee109195f2fe398a38533d60cc9e5b3e81e3be0f09c2c6c2"
+    bad = copy.deepcopy(cfg)
+    bad["engines"]["aardvark"]["sha256"] = ""
+    with pytest.raises(pilot.PilotConfigError, match="aardvark"):
+        pilot.validate_config(bad)
+
+
+def test_header_check_refuses_off_runner(monkeypatch, tmp_path, capsys):
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    spec = importlib.util.spec_from_file_location("hp", ROOT / "scripts" / "s1" / "header_provenance.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert mod.main(["--out", str(tmp_path / "h.json")]) == 2
+    assert not (tmp_path / "h.json").exists()
+
+
+def test_header_summary_extracts_model_type():
+    spec = importlib.util.spec_from_file_location("hp", ROOT / "scripts" / "s1" / "header_provenance.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    lines = ["##fileformat=VCFv4.2", "##DeepVariant_version=1.0.0",
+             '##commandline="run_deepvariant --model_type=PACBIO --ref x"',
+             "##contig=<ID=chr1,length=248956422>", "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tHG002"]
+    s = mod.summarize(lines)
+    assert s["model_types_found"] == ["PACBIO"] and s["contig_lines"] == 1 and s["sample_columns"] == ["HG002"]

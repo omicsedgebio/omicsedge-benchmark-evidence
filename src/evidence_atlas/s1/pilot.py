@@ -88,6 +88,9 @@ def validate_config(cfg: dict[str, Any]) -> None:
     for b in beds:
         if len(str(b.get("md5", ""))) != 32:
             problems.append(f"context {b.get('context_id')}: md5 missing or malformed")
+    av = cfg.get("engines", {}).get("aardvark", {})
+    if len(str(av.get("sha256", ""))) != 64 or not str(av.get("url", "")).startswith("https://github.com/PacificBiosciences/aardvark/"):
+        problems.append("engines.aardvark must be pinned to a PacificBiosciences release by sha256")
     sel = cfg.get("selection", {})
     if sel.get("performance_consulted") is not False:
         problems.append("selection.performance_consulted must be false")
