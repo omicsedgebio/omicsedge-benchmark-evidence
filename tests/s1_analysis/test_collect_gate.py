@@ -24,6 +24,15 @@ def test_collect_accepts_clean_records_and_lists_missing(tmp_path, cfg, hg002_id
     assert m["non_acgt_ref_removed"]["HG002"]["query"] == 3 * 2 + 2
 
 
+def test_manifest_lists_engine_error_exclusions(tmp_path, cfg, hg002_ids):
+    p = write_job(tmp_path, make_summary("HG002", hg002_ids[0], excluded={"chr6": "EXCLUDED_ENGINE_ERROR"}))
+    m = _collect([p], cfg).manifest()
+    assert m["contig_exclusions"] == [{"sample": "HG002", "submission_id": hg002_ids[0], "contig": "chr6",
+                                       "reason": "EXCLUDED_ENGINE_ERROR", "engine": "hap.py",
+                                       "truth": "v4.2.1", "error": "Error: ALT same as REF"}]
+    assert "alt_equals_ref_removed" in m
+
+
 @pytest.mark.parametrize("failed,triggered", [(19, False), (20, True)])
 def test_stop_rule_is_more_than_ten_percent_of_190(tmp_path, cfg, failed, triggered):
     paths = []

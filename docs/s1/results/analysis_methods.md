@@ -47,7 +47,7 @@ A test (`tests/s1_analysis/test_protocol_and_cli.py`) checks that every threshol
 
 | File | Content |
 |---|---|
-| `collection.json` | Records, failures, exclusions, deviation D6 REF-removal counts, stop rule |
+| `collection.json` | Records, failures, exclusions (engine errors with their error line), deviation D6 and D9 record-removal counts, stop rule |
 | `gate.json` | §8.1 per callset and per sample (HG002 shown descriptively) |
 | `hypotheses.json` | H2 (primary), H1, H3, and the H3 sensitivity analysis |
 | `descriptive.json` | Q1/Q2 rates for every comparison and side, by context and H1 class; flip directions; link, unresolved and duplicate counts; technology groups; Q5 attribution |

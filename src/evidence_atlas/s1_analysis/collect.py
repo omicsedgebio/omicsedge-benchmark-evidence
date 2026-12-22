@@ -65,9 +65,15 @@ class Collection:
                         if j.status == STATUS_EXCLUDED]
         contig_exclusions = []
         for j in sorted(self.jobs.values(), key=lambda j: (j.sample, j.submission_id)):
+            per_contig = j.summary.get("per_contig") or {}
             for contig, reason in sorted((j.summary.get("contigs_excluded") or {}).items()):
-                contig_exclusions.append({"sample": j.sample, "submission_id": j.submission_id,
-                                          "contig": contig, "reason": reason})
+                row = {"sample": j.sample, "submission_id": j.submission_id, "contig": contig,
+                       "reason": reason}
+                detail = per_contig.get(contig) or {}
+                for k in ("engine", "truth", "error"):  # deviation D9 engine-error exclusions
+                    if k in detail:
+                        row[k] = detail[k]
+                contig_exclusions.append(row)
         mechanical = len(failed) + len(self.missing)
         fraction = mechanical / planned if planned else 0.0
         return {
@@ -78,18 +84,19 @@ class Collection:
             "missing": [{"sample": s, "submission_id": i} for s, i in sorted(self.missing)],
             "excluded_all_contigs": [{"sample": s, "submission_id": i} for s, i in sorted(excluded_all)],
             "contig_exclusions": contig_exclusions,
-            "non_acgt_ref_removed": _ref_removed_totals(self.jobs.values()),
+            "non_acgt_ref_removed": _ref_removed_totals(self.jobs.values(), "non_acgt_ref_removed"),
+            "alt_equals_ref_removed": _ref_removed_totals(self.jobs.values(), "alt_equals_ref_removed"),
             "mechanical_failure_fraction": fraction,
             "stop_rule_triggered": fraction > MAX_MECHANICAL_FAILURE_FRACTION,
         }
 
 
-def _ref_removed_totals(jobs) -> dict[str, dict[str, int]]:
-    """Deviation D6 counts, summed per sample and input (reported, D6)."""
+def _ref_removed_totals(jobs, field: str) -> dict[str, dict[str, int]]:
+    """Deviation D6 / D9 removal counts, summed per sample and input (always reported)."""
     out: dict[str, dict[str, int]] = {}
     for j in jobs:
         for c in (j.summary.get("per_contig") or {}).values():
-            for k, n in (c.get("non_acgt_ref_removed") or {}).items():
+            for k, n in (c.get(field) or {}).items():
                 bucket = out.setdefault(j.sample, {})
                 bucket[k] = bucket.get(k, 0) + int(n)
     return out

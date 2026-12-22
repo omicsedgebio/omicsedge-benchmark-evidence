@@ -48,6 +48,8 @@ def make_summary(sample, sid, *, merged=None, mode="confirmatory", run_id="111",
                   for c in contigs}
     for c, reason in (excluded or {}).items():
         per_contig[c] = {"status": reason}
+        if reason == "EXCLUDED_ENGINE_ERROR":
+            per_contig[c].update({"engine": "hap.py", "truth": "v4.2.1", "error": "Error: ALT same as REF"})
     return {
         "mode": mode, "run_id": run_id, "git_sha": git_sha,
         "config_sha256": config_sha or sha256_file(CONFIG),
