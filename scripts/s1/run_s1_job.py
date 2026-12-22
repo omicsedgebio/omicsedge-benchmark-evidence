@@ -120,36 +120,69 @@ def fetch_query(sub: dict, work: Path, inputs: list[dict], contigs: list[str]) -
 # Deviation D6: records whose REF has any base other than A/C/G/T (IUPAC codes, N) are removed
 # from truth and query before comparison, and counted. vcfeval aborts when two files disagree on
 # such a REF (seen at chr1:248755122, R != N).
-NON_ACGT_REF = 'REF~"[^ACGTacgt]"'
+# Deviation D9: records with an ALT allele identical to REF (invalid VCF; vcfeval aborts on them,
+# seen at chr6:28719765 C/C in HG002 CZA1Y) are removed and counted the same way.
+# Both rules are applied in Python on the text records (D9 replaces D6's bcftools expression, which
+# printed one debug line per record); a record is counted once, under the first rule it breaks.
+_ACGT = set("ACGTacgt")
 
 
-def slice_vcf(src: Path, contig: str, dest: Path) -> tuple[Path, int]:
-    hits = rp.subprocess.run(["bcftools", "view", "-H", "-r", contig, "-i", NON_ACGT_REF, str(src)],
-                             check=True, capture_output=True, text=True).stdout
-    removed = sum(1 for line in hits.splitlines() if line.strip())
-    run(["bcftools", "view", "-r", contig, "-e", NON_ACGT_REF, "-Oz", "-o", dest, src])
+def record_problem(line: str) -> str | None:
+    """'non_acgt_ref', 'alt_equals_ref' or None for one VCF data line."""
+    cols = line.split("\t", 5)
+    ref = cols[3]
+    if not ref or any(c not in _ACGT for c in ref):
+        return "non_acgt_ref"
+    if any(alt.upper() == ref.upper() for alt in cols[4].split(",")):
+        return "alt_equals_ref"
+    return None
+
+
+def slice_vcf(src: Path, contig: str, dest: Path) -> tuple[Path, int, int]:
+    """One contig of ``src`` without D6/D9 records; returns (dest, non-ACGT REF, ALT == REF)."""
+    log(f"$ bcftools view -r {contig} {src} | D6/D9 record filter | bcftools view -Oz -o {dest}")
+    counts = {"non_acgt_ref": 0, "alt_equals_ref": 0}
+    # surrogateescape: any non-UTF-8 byte passes through unchanged
+    text = {"encoding": "utf-8", "errors": "surrogateescape"}
+    reader = rp.subprocess.Popen(["bcftools", "view", "-r", contig, str(src)], stdout=rp.subprocess.PIPE, **text)
+    writer = rp.subprocess.Popen(["bcftools", "view", "-Oz", "-o", str(dest), "-"], stdin=rp.subprocess.PIPE,
+                                 **text)
+    for line in reader.stdout:
+        if not line.startswith("#"):
+            problem = record_problem(line)
+            if problem:
+                counts[problem] += 1
+                continue
+        writer.stdin.write(line)
+    writer.stdin.close()
+    if reader.wait() != 0 or writer.wait() != 0:
+        raise rp.subprocess.CalledProcessError(reader.returncode or writer.returncode, "bcftools view (slice)")
     run(["bcftools", "index", "--tbi", "--force", dest])
-    return dest, removed
+    return dest, counts["non_acgt_ref"], counts["alt_equals_ref"]
 
 
 def selftest_ref_filter(work: Path) -> dict:
-    """Prove on this runner that the D6 filter keeps A/C/G/T REFs and removes IUPAC/N REFs."""
+    """Prove on this runner that the D6/D9 filter keeps valid records and removes the others."""
     d = work / "selftest"
     d.mkdir(parents=True, exist_ok=True)
     text = ("##fileformat=VCFv4.2\n##contig=<ID=chr1,length=1000>\n"
             "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
             "chr1\t10\t.\tA\tG\t.\tPASS\t.\nchr1\t20\t.\tR\tA\t.\tPASS\t.\n"
-            "chr1\t30\t.\tN\tA\t.\tPASS\t.\nchr1\t40\t.\tACGT\tA\t.\tPASS\t.\n")
+            "chr1\t30\t.\tN\tA\t.\tPASS\t.\nchr1\t40\t.\tACGT\tA\t.\tPASS\t.\n"
+            "chr1\t50\t.\tC\tC\t.\tPASS\t.\nchr1\t60\t.\tC\tT,c\t.\tPASS\t.\n"
+            "chr1\t70\t.\tC\tCT,<DEL>\t.\tPASS\t.\n")
     (d / "t.vcf").write_text(text)
     run(["bcftools", "view", "-Oz", "-o", d / "t.vcf.gz", d / "t.vcf"])
     run(["bcftools", "index", "--tbi", "--force", d / "t.vcf.gz"])
-    out, removed = slice_vcf(d / "t.vcf.gz", "chr1", d / "out.vcf.gz")
+    out, non_acgt, alt_eq = slice_vcf(d / "t.vcf.gz", "chr1", d / "out.vcf.gz")
     kept = rp.subprocess.run(["bcftools", "view", "-H", str(out)], check=True, capture_output=True,
                              text=True).stdout.split("\n")
     kept_pos = [line.split("\t")[1] for line in kept if line.strip()]
-    if removed != 2 or kept_pos != ["10", "40"]:
-        raise rp.PilotConfigError(f"REF filter self-test failed: removed={removed}, kept={kept_pos}")
-    return {"removed": removed, "kept_positions": kept_pos}
+    if non_acgt != 2 or alt_eq != 2 or kept_pos != ["10", "40", "70"]:
+        raise rp.PilotConfigError(f"record filter self-test failed: non_acgt={non_acgt}, alt_eq={alt_eq}, "
+                                  f"kept={kept_pos}")
+    return {"removed": non_acgt + alt_eq, "non_acgt_ref_removed": non_acgt, "alt_equals_ref_removed": alt_eq,
+            "kept_positions": kept_pos}
 
 
 class RowSink:
@@ -188,6 +221,37 @@ def summarize_comparison(rows, summary, contexts, expanded=None) -> dict:
     return summary
 
 
+STATUS_ENGINE_ERROR = "EXCLUDED_ENGINE_ERROR"
+
+
+def engine_error(contig, engine, truth, stderr_log: Path, non_acgt, alt_eq, cdir) -> dict:
+    """Deviation D9: an engine that exits non-zero on one chromosome excludes that chromosome for
+    this callset (mechanical, reported with the error line) instead of failing the whole job. No
+    rows of the chromosome have been written yet: engines all run before any comparison."""
+    lines = []
+    if stderr_log.exists():
+        lines = [ln.strip() for ln in stderr_log.read_text(errors="replace").splitlines() if ln.strip()]
+    # hap.py prefixes every log line (traceback included) with ERROR, so prefer the message line
+    messages = [ln for ln in lines if "Error:" in ln or "Exception:" in ln or "error:" in ln]
+    errors = [ln for ln in lines if "error" in ln.lower()]
+    line = (messages[:1] or errors[-1:] or lines[-1:] or ["(no stderr)"])[0][:500]
+    log(f"{contig}: {engine} ({truth}) failed; chromosome excluded: {line}")
+    shutil.rmtree(cdir, ignore_errors=True)
+    return {"status": STATUS_ENGINE_ERROR, "engine": engine, "truth": truth, "error": line,
+            "non_acgt_ref_removed": non_acgt, "alt_equals_ref_removed": alt_eq}
+
+
+def job_status(compared: list[str], excluded: dict[str, str]) -> str:
+    """PASS if any chromosome was compared. With none compared, an engine error on any chromosome
+    makes the job a mechanical failure (section 10), so D9 cannot hide a broken engine; otherwise
+    it is an eligibility exclusion (D3)."""
+    if compared:
+        return STATUS_PASS
+    if STATUS_ENGINE_ERROR in excluded.values():
+        return f"FAILED: {STATUS_ENGINE_ERROR} on every compared chromosome"
+    return STATUS_EXCLUDED
+
+
 def run_contig(cfg, sample_cfg, contig, length, tools, files, ctx_beds, query_full, query_header,
                work, logs, sid, q1_sink, flip_sink, engine_sink) -> dict:
     verdict = check_vcf_header(query_header, contig, length)
@@ -202,26 +266,38 @@ def run_contig(cfg, sample_cfg, contig, length, tools, files, ctx_beds, query_fu
     run(["samtools", "faidx", ref])
     sdf = cdir / f"{contig}.sdf"
     run([tools["rtg_exe"], "format", "-o", sdf, ref])
-    query, removed_q = slice_vcf(query_full, contig, cdir / "query.vcf.gz")
+    query, removed_q, alt_eq_q = slice_vcf(query_full, contig, cdir / "query.vcf.gz")
     non_acgt = {"query": removed_q}
+    alt_eq = {"query": alt_eq_q}
     contexts = {cid: read_regions(p[contig]) for cid, p in ctx_beds.items()}
 
     happy_runs, av_runs, regions, record = {}, {}, {}, {"status": "COMPARED", "happy": {}, "aardvark": {}}
     for label in sample_cfg["truths"]:
-        tvcf, removed_t = slice_vcf(files[f"truth_vcf:{label}"], contig, cdir / f"truth.{label}.vcf.gz")
+        tvcf, removed_t, alt_eq_t = slice_vcf(files[f"truth_vcf:{label}"], contig,
+                                              cdir / f"truth.{label}.vcf.gz")
         non_acgt[f"truth:{label}"] = removed_t
+        alt_eq[f"truth:{label}"] = alt_eq_t
         tbed = files[f"truth_bed_split:{label}"][contig]
         regions[label] = read_regions(tbed)
         prefix = cdir / "happy" / f"{sid}.{label}.{contig}"
-        record["happy"][label] = rp.happy(tools["happy_base"], tvcf, query, tbed, ref, sdf, prefix,
-                                          tools["rtg_version"], logs)
+        try:
+            record["happy"][label] = rp.happy(tools["happy_base"], tvcf, query, tbed, ref, sdf, prefix,
+                                              tools["rtg_version"], logs)
+        except rp.subprocess.CalledProcessError:
+            return engine_error(contig, "hap.py", label, logs / f"{prefix.name}.stderr.log", non_acgt, alt_eq,
+                                cdir)
         summary_csv = Path(str(prefix) + ".summary.csv")
         record["happy"][label]["totals"] = rp.happy_totals(summary_csv) if summary_csv.exists() else None
         record["happy"][label]["counts"] = happy_counts(summary_csv) if summary_csv.exists() else None
         happy_runs[label] = read_happy_vcf(Path(str(prefix) + ".vcf.gz"), f"happy:{label}", cfg["assembly"])
         od = cdir / "aardvark" / label
-        record["aardvark"][label] = rp.aardvark(tools["aardvark_exe"], cfg["engines"]["aardvark"], tvcf, query,
-                                                tbed, ref, od, logs, f"{sid}.{label}.{contig}.aardvark")
+        av_name = f"{sid}.{label}.{contig}.aardvark"
+        try:
+            record["aardvark"][label] = rp.aardvark(tools["aardvark_exe"], cfg["engines"]["aardvark"], tvcf,
+                                                    query, tbed, ref, od, logs, av_name)
+        except rp.subprocess.CalledProcessError:
+            return engine_error(contig, "aardvark", label, logs / f"{av_name}.stderr.log", non_acgt, alt_eq,
+                                cdir)
         av_runs[label] = read_aardvark(od / "truth.vcf.gz", od / "query.vcf.gz", f"aardvark:{label}",
                                        cfg["assembly"])
 
@@ -247,6 +323,7 @@ def run_contig(cfg, sample_cfg, contig, length, tools, files, ctx_beds, query_fu
         flip_sink.write((r for r in rows if r["status"] == FLIP), comparison="truth:aardvark")
     record["comparisons"] = comps
     record["non_acgt_ref_removed"] = non_acgt
+    record["alt_equals_ref_removed"] = alt_eq
     record["wall_seconds"] = round(time.monotonic() - t0, 1)
     shutil.rmtree(cdir, ignore_errors=True)
     return record
@@ -360,7 +437,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         record.update(_job(args, cfg, work, out, logs, inputs))
         # An eligible job compares at least one chromosome; otherwise it is an exclusion, shown as such.
-        record["status"] = STATUS_PASS if record["contigs_compared"] else STATUS_EXCLUDED
+        record["status"] = job_status(record["contigs_compared"], record["contigs_excluded"])
     except Exception as exc:  # recorded so a failed job still leaves evidence
         record["status"] = f"FAILED: {type(exc).__name__}: {exc}"
         record["traceback"] = traceback.format_exc()[-4000:]

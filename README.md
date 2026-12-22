@@ -686,7 +686,7 @@ M6  Automated release pipeline    not started
 
 ## Study S1: benchmark verdict stability (in development)
 
-> **Status: protocol FROZEN (v1.0, 2026-12-22; revision v1.0.2 with logged deviations D1–D8, tag `s1-protocol-v1.0.2`). No confirmatory result exists yet.**
+> **Status: protocol FROZEN (v1.0, 2026-12-22; revision v1.0.3 with logged deviations D1–D10, tag `s1-protocol-v1.0.3`). No confirmatory result exists yet.**
 
 S1 asks how often a variant call's benchmark verdict (TP / FP / FN) changes
 when the same callset is compared against two GIAB HG002 truth versions,
