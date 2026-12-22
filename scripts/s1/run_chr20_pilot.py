@@ -64,7 +64,7 @@ def run(argv: list[str], **kw) -> subprocess.CompletedProcess:
     return subprocess.run([str(a) for a in argv], check=True, text=True, **kw)
 
 
-def probe(argv: list[str], match: str = "") -> str:
+def probe(argv: list[str], match: str = "", all_lines: bool = False) -> str:
     """A tool's version line (first line, or the first containing `match`).
 
     Tools may print non-UTF-8 bytes, and hap.py prints a banner line first.
@@ -72,6 +72,8 @@ def probe(argv: list[str], match: str = "") -> str:
     cp = subprocess.run([str(a) for a in argv], capture_output=True)
     text = (cp.stdout + cp.stderr).decode("utf-8", errors="replace").strip()
     lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if all_lines:
+        return " | ".join(lines[:10])
     hits = [line for line in lines if match in line] if match else lines
     return (hits or lines or [""])[0]
 
@@ -109,7 +111,7 @@ def setup_comparator(work: Path) -> tuple[list[str], dict]:
             "--volume", f"{rtg_dir.resolve()}:/opt/rtg-tools-{rtg['version']}:ro", image]
     runtime = {
         "hap_py_image": image,
-        "hap_py_version_probe": probe(base + ["hap.py", "--version"], match="0.3"),
+        "hap_py_version_output": probe(base + ["hap.py", "--version"], all_lines=True),
         "rtg_version": rtg["version"],
         "rtg_archive_sha256": rtg["linux_x64_archive_sha256"],
         "comparator_lock_sha256": file_digest(LOCK_PATH, "sha256"),
