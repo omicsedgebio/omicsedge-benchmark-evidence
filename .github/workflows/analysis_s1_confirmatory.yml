@@ -1,0 +1,146 @@
+name: S1 confirmatory analysis
+
+# Computes the frozen S1 protocol's quantities (docs/s1/protocol_v1.0.md
+# sections 3 and 8) from one finished confirmatory genome-wide run, in
+# protocol order: records checked -> reproduction gate (8.1) -> hypotheses
+# and descriptive tables -> Q4 curation sheets. Nothing after the gate runs
+# unless it passes (or its failure is already logged in section 13).
+#
+# Post-freeze code: it lives outside the S1 lock on purpose and may only
+# implement the frozen definitions. Manual only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "ID of the finished confirmatory s1_genome.yml run"
+        required: true
+        type: string
+      gate_deviation:
+        description: "Only if the gate failed: the section 13 deviation id that logs it (e.g. D9)"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  analyze:
+    name: Analyze confirmatory run
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+      GATE_DEVIATION: ${{ inputs.gate_deviation }}
+      OUT: results/s1/analysis
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install project
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[dev]' PyYAML==6.0.3
+      - name: Verify frozen artifacts and the S1 lock
+        run: |
+          python scripts/atlas/build_v1_freeze_manifest.py --check
+          python scripts/atlas/freeze_m0_protocol.py --check
+          python scripts/s1/freeze_s1_protocol.py --check | tee /dev/stderr | grep -qx S1_PROTOCOL_FROZEN
+      - name: Run offline tests
+        run: python -m pytest -q
+      - name: Check the source run
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/s1a"
+          echo "WORK=$WORK" >> "$GITHUB_ENV"
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "source_run_id must be numeric"; exit 1; }
+          mkdir -p "$WORK" "$OUT"
+          gh api "repos/$REPO/actions/runs/$SOURCE_RUN_ID" > "$WORK/run.json"
+          jq -e '.status == "completed" and .path == ".github/workflows/s1_genome.yml"' "$WORK/run.json" >/dev/null \
+            || { echo "source run is not a completed s1_genome.yml run"; exit 1; }
+          gh api --paginate "repos/$REPO/actions/runs/$SOURCE_RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name | startswith("s1-genome-confirmatory-")) | select(.expired | not)' \
+            | jq -s 'group_by(.name) | map(max_by(.created_at))' > "$WORK/artifacts.json"
+          echo "artifacts: $(jq length "$WORK/artifacts.json")"
+      - name: Extract job records and row aggregates (one artifact at a time)
+        run: |
+          set -euo pipefail
+          jq -r '.[] | "\(.id)\t\(.name)\t\(.digest // "")"' "$WORK/artifacts.json" | while IFS=$'\t' read -r id name digest; do
+            zip="$WORK/a.zip"; dir="$WORK/a"
+            rm -rf "$zip" "$dir"
+            gh api "repos/$REPO/actions/artifacts/$id/zip" > "$zip"
+            if [ -n "$digest" ]; then
+              echo "${digest#sha256:}  $zip" | sha256sum -c --quiet - || { echo "digest mismatch: $name"; exit 1; }
+            fi
+            unzip -q "$zip" -d "$dir"
+            if [ -f "$dir/job_summary.json" ]; then
+              python scripts/s1_analysis/run_analysis.py extract --job-dir "$dir" --out-dir "$WORK/jobs"
+            else
+              echo "NO_JOB_SUMMARY $name"
+            fi
+          done
+          rm -rf "$WORK/a.zip" "$WORK/a"
+      - name: Fetch challenge results (sha256-checked)
+        run: python scripts/s1_analysis/run_analysis.py fetch-challenge --out-dir "$WORK/challenge"
+      - name: Reproduction gate (section 8.1)
+        id: gate
+        run: |
+          set +e
+          python scripts/s1_analysis/run_analysis.py gate --jobs-dir "$WORK/jobs" \
+            --challenge-dir "$WORK/challenge" --out-dir "$OUT"
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+      - name: Hypotheses and descriptive tables
+        if: steps.gate.outputs.code == '0' || inputs.gate_deviation != ''
+        run: |
+          python scripts/s1_analysis/run_analysis.py analyze --jobs-dir "$WORK/jobs" \
+            --gate "$OUT/gate.json" --out-dir "$OUT" ${GATE_DEVIATION:+--gate-deviation "$GATE_DEVIATION"}
+      - name: Q4 curation sheets (section 8.4)
+        if: steps.gate.outputs.code == '0' || inputs.gate_deviation != ''
+        run: |
+          python scripts/s1_analysis/run_analysis.py curation --jobs-dir "$WORK/jobs" \
+            --gate "$OUT/gate.json" --out-dir "$WORK/curation" ${GATE_DEVIATION:+--gate-deviation "$GATE_DEVIATION"}
+          cp "$WORK/curation/curation_sheet_first_pass.tsv" "$WORK/curation/curation_sheet_rereview.tsv" \
+             "$WORK/curation/curation_manifest.json" "$OUT/"
+      - name: Fail if the gate failed without a logged deviation
+        if: steps.gate.outputs.code != '0' && inputs.gate_deviation == ''
+        run: |
+          echo "Reproduction gate did not pass (exit ${{ steps.gate.outputs.code }}); analysis stopped (protocol section 8.1)."
+          exit 1
+      - name: Write summary
+        if: always()
+        run: |
+          {
+            echo "# S1 confirmatory analysis of run $SOURCE_RUN_ID"
+            echo
+            [ -f "$OUT/collection.json" ] && jq -r '"Records \(.records)/\(.planned_jobs); passed \(.passed); failed \(.failed|length); missing \(.missing|length); stop rule \(.stop_rule_triggered)"' "$OUT/collection.json"
+            [ -f "$OUT/gate.json" ] && jq -r '"Reproduction gate: **\(.status)**"' "$OUT/gate.json"
+            [ -f "$OUT/curation_manifest.json" ] && jq -r '"Curation key sha256: `\(.key_sha256)`"' "$OUT/curation_manifest.json"
+            echo
+            echo "Results are in the artifacts. The curation key is a separate artifact: the curator must not open it before labelling is final."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s1-analysis-${{ inputs.source_run_id }}-${{ github.run_id }}
+          path: ${{ env.OUT }}
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Upload sealed curation key
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s1-curation-key-SEALED-${{ inputs.source_run_id }}-${{ github.run_id }}
+          path: ${{ runner.temp }}/s1a/curation/curation_key.SEALED.json
+          if-no-files-found: ignore
+          retention-days: 90

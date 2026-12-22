@@ -710,8 +710,18 @@ Current state:
   chromosome at a time
   ([`docs/s1/genome_run.md`](docs/s1/genome_run.md)). Its confirmatory mode is refused by the
   code until the protocol is frozen and every input is pinned
-  (`python scripts/s1/freeze_s1_protocol.py --check`). Only the chr20 dry run is allowed
-  before then.
+  (`python scripts/s1/freeze_s1_protocol.py --check`). The confirmatory run (190 jobs,
+  chromosomes 1–22 without chr20) runs only from the frozen protocol; earlier attempts
+  stopped on mechanical problems are cancelled and unused (deviations D4, D7, D10).
+- **Analysis code.** Written after the freeze and before any confirmatory result was seen,
+  outside the locked paths (`src/evidence_atlas/s1_analysis/`,
+  `scripts/s1_analysis/run_analysis.py`). It implements the frozen definitions in
+  protocol order: a record check, then the reproduction gate, then H2/H1/H3 and the
+  descriptive tables, then the blinded curation sheets. The code refuses to compute
+  hypotheses if the gate fails. Its implementation choices are listed in
+  [`docs/s1/results/analysis_methods.md`](docs/s1/results/analysis_methods.md). It runs in
+  GitHub Actions (`analysis_s1_confirmatory.yml`). Job outputs are archived to a pre-release
+  by `archive_s1_confirmatory.yml`.
 - **Protocol.** Version 1.0 is at
   [`docs/s1/protocol_v1.0.md`](docs/s1/protocol_v1.0.md), with the earlier draft kept as
   history. It was frozen on 2026-12-22, before any non-chr20 output existed. The lock
@@ -740,6 +750,7 @@ omicsedge-benchmark-evidence/
 │   ├── phase2/
 │   ├── atlas/                  # expansion protocol (in development)
 │   ├── s1/                     # Study S1 verdict stability (in development)
+│   │   └── results/            # post-freeze analysis notes and results
 │   ├── roadmap.md
 │   └── public_progress_policy.md
 │
@@ -761,13 +772,15 @@ omicsedge-benchmark-evidence/
 │
 ├── src/
 │   ├── benchmark_evidence/     # v1 (frozen)
-│   └── evidence_atlas/         # expansion protocol rules + s1/ study tools
+│   └── evidence_atlas/         # expansion protocol rules, s1/ study tools,
+│                               # s1_analysis/ (post-freeze analysis)
 │
 ├── scripts/
 │   ├── phase1b/
 │   ├── phase2/
 │   ├── atlas/
-│   └── s1/                     # pilot runner, header + label checks
+│   ├── s1/                     # pilot runner, header + label checks
+│   └── s1_analysis/            # confirmatory analysis CLI
 │
 ├── sql/
 │   ├── event_evidence.sql
