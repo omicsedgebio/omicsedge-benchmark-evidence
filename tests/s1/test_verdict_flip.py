@@ -54,7 +54,8 @@ def scenario(tmp_path):
         rec(100, "A", "G", HET_TP, HET_TP),                                   # stable TP
         rec(200, "C", "T", None, ("0/1", "FP", ".")),                         # FP in A
         rec(300, "G", "A", HET_TP, HET_TP),                                   # TP in A
-        rec(400, "A", "C,G", None, ("1/2", "FP", ".")),                       # multi-allelic het
+        rec(400, "A", "C,*", None, ("1/2", "FP", ".")),                       # het with '*' allele
+        rec(450, "A", "C,G", None, ("1/2", "FP", ".")),                       # het-alt, stable FP
         rec(500, "T", "G", None, ("0/1", "XYZ", ".")),                        # unknown decision
         rec(600, "C", "A", ("0/1", "FN", "."), None),                         # FN both
         rec(999, "ACGT", "A", None, ("0/1", "FP", ".")),                      # straddles A boundary
@@ -64,7 +65,8 @@ def scenario(tmp_path):
         rec(100, "A", "G", HET_TP, HET_TP),
         rec(200, "C", "T", HET_TP, HET_TP),                                   # truth gained -> TP
         rec(300, "G", "A", None, ("0/1", "FP", ".")),                         # truth removed -> FP
-        rec(400, "A", "C,G", None, ("1/2", "FP", ".")),
+        rec(400, "A", "C,*", None, ("1/2", "FP", ".")),
+        rec(450, "A", "G,C", None, ("2/1", "FP", ".")),                       # same alleles, other order
         rec(500, "T", "G", None, ("0/1", "XYZ", ".")),
         rec(600, "C", "A", ("0/1", "FN", "."), None),
         rec(999, "ACGT", "A", None, ("0/1", "FP", ".")),
@@ -121,11 +123,19 @@ def test_boundary_straddling_event_is_border(scenario):
     assert r["region_class"] == "BORDER"
 
 
-def test_multiallelic_het_is_unresolved_not_linked(scenario):
+def test_spanning_allele_het_is_unresolved_not_linked(scenario):
     rows, *_ = scenario
     unresolved = [r for r in rows if r["link_state"] == "UNRESOLVED"]
     assert len(unresolved) == 2  # one from each run, never linked
     assert all(r["allele_key"] == "" and r["status"] == "NOT_COMPARABLE" for r in unresolved)
+
+
+def test_het_alt_links_by_sorted_allele_pair(scenario):
+    rows, *_ = scenario
+    (r,) = find(rows, "QUERY", 450)
+    # ALT order and GT index order differ between the runs; the key uses sequences
+    assert r["allele_key"] == "GRCh38|chr1|450|A|C,G"
+    assert (r["link_state"], r["status"], r["verdict_a"], r["verdict_b"]) == ("LINKED", "STABLE", "FP", "FP")
 
 
 def test_unknown_decision_maps_to_other_and_is_excluded_from_rate(scenario):
@@ -133,9 +143,9 @@ def test_unknown_decision_maps_to_other_and_is_excluded_from_rate(scenario):
     (r,) = find(rows, "QUERY", 500)
     assert (r["verdict_a"], r["verdict_b"], r["raw_bd_a"]) == ("OTHER", "OTHER", "XYZ")
     q = summary["shared_region_flip_rate"]["QUERY"]
-    # SHARED core-linked QUERY events: pos 100, 200, 300 -> 2 flips out of 3
-    assert (q["flips"], q["core_linked_events"]) == (2, 3)
-    assert q["rate"] == pytest.approx(2 / 3)
+    # SHARED core-linked QUERY events: pos 100, 200, 300, 450 -> 2 flips out of 4
+    assert (q["flips"], q["core_linked_events"]) == (2, 4)
+    assert q["rate"] == pytest.approx(2 / 4)
 
 
 def test_truth_rate_and_directions(scenario):
@@ -228,7 +238,9 @@ def test_cli_end_to_end(scenario):
     [
         ("A", ["C"], "0/0", vf.GT_NO_ALT),
         ("A", ["C"], "./.", vf.GT_NO_ALT),
-        ("A", ["C", "G"], "1/2", vf.GT_MULTI_ALT),
+        ("A", ["C", "G", "T"], "1/2/3", vf.GT_MULTI_ALT),
+        ("A", ["C", "*"], "1/2", vf.SPANNING_ALT),
+        ("A", ["C", "<DEL>"], "1/2", vf.SYMBOLIC_ALT),
         ("A", ["C"], "0/2", vf.GT_BAD_INDEX),
         ("A", ["*"], "0/1", vf.SPANNING_ALT),
         ("A", ["<DEL>"], "0/1", vf.SYMBOLIC_ALT),
@@ -244,9 +256,24 @@ def test_unkeyed_reason(ref, alts, gt, reason):
 def test_unresolved_rows_carry_reason_and_summary_counts_them(scenario):
     rows, summary, *_ = scenario
     unresolved = [r for r in rows if r["link_state"] == "UNRESOLVED"]
-    assert unresolved and all(r["unresolved_reason"] == vf.GT_MULTI_ALT for r in unresolved)
+    assert unresolved and all(r["unresolved_reason"] == vf.SPANNING_ALT for r in unresolved)
     assert all(r["unresolved_reason"] == "" for r in rows if r["link_state"] != "UNRESOLVED")
     total = sum(e["n"] for e in summary["unresolved_reasons"])
     assert total == len(unresolved)
     assert {e["run"] for e in summary["unresolved_reasons"]} == {"A", "B"}
-    assert summary["tool_version"] == "s1-verdict-flip/0.2.0"
+    assert summary["tool_version"] == "s1-verdict-flip/0.3.0"
+    assert summary["identity_rule"] == "s1-gt-allele-exact/0.2.0"
+
+
+@pytest.mark.parametrize(
+    "alts, gt, expected",
+    [
+        (["C"], "0/1", "GRCh38|chr1|10|A|C"),
+        (["C"], "1/1", "GRCh38|chr1|10|A|C"),
+        (["C", "G"], "1/2", "GRCh38|chr1|10|A|C,G"),
+        (["G", "C"], "2|1", "GRCh38|chr1|10|A|C,G"),
+        (["C", "G"], "0/2", "GRCh38|chr1|10|A|G"),
+    ],
+)
+def test_allele_keys(alts, gt, expected):
+    assert vf._side_allele_key("GRCh38", "chr1", 10, "A", alts, gt) == expected

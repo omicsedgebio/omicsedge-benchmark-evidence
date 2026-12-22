@@ -38,8 +38,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Iterator
 
-TOOL_VERSION = "s1-verdict-flip/0.2.0"
-IDENTITY_RULE = "s1-gt-allele-exact/0.1.0"
+TOOL_VERSION = "s1-verdict-flip/0.3.0"
+IDENTITY_RULE = "s1-gt-allele-exact/0.2.0"
 
 SIDES = ("TRUTH", "QUERY")
 
@@ -200,51 +200,64 @@ class RunCalls:
 
 # Reasons a side cannot be keyed exactly (reported, never silently dropped).
 GT_NO_ALT = "GT_NO_ALT"  # genotype carries no non-reference allele (e.g. 0/0, ./.)
-GT_MULTI_ALT = "GT_MULTI_ALT"  # two distinct ALT alleles (e.g. het-alt 1/2)
+GT_MULTI_ALT = "GT_MULTI_ALT"  # more than two distinct ALT alleles
 GT_BAD_INDEX = "GT_BAD_INDEX"  # ALT index missing from the record
-SPANNING_ALT = "SPANNING_ALT"  # carried ALT is '*' (spanning deletion)
-SYMBOLIC_ALT = "SYMBOLIC_ALT"  # carried ALT is symbolic, e.g. <DEL> or a breakend
-NON_ACGTN = "NON_ACGTN"  # REF or ALT has characters other than ACGTN
+SPANNING_ALT = "SPANNING_ALT"  # a carried ALT is '*' (spanning deletion)
+SYMBOLIC_ALT = "SYMBOLIC_ALT"  # a carried ALT is symbolic, e.g. <DEL> or a breakend
+NON_ACGTN = "NON_ACGTN"  # REF or a carried ALT has characters other than ACGTN
+
+
+def _carried_alleles(ref: str, alts: list[str], gt: str) -> tuple[list[str] | None, str]:
+    """The ALT allele(s) this side's genotype carries, sorted, or (None, reason).
+
+    One distinct ALT (e.g. 0/1, 1/1) or two (het-alt, e.g. 1/2) are keyable.
+    """
+    indices = {tok for tok in re.split(r"[/|]", gt) if tok not in (".", "0", "")}
+    if not indices:
+        return None, GT_NO_ALT
+    if len(indices) > 2:
+        return None, GT_MULTI_ALT
+    try:
+        carried = [alts[int(i) - 1] for i in indices]
+    except (ValueError, IndexError):
+        return None, GT_BAD_INDEX
+    for alt in carried:
+        if alt == "*":
+            return None, SPANNING_ALT
+        if alt.startswith("<") or "[" in alt or "]" in alt:
+            return None, SYMBOLIC_ALT
+        if not _ALLELE_RE.match(alt):
+            return None, NON_ACGTN
+    if not _ALLELE_RE.match(ref):
+        return None, NON_ACGTN
+    return sorted(a.upper() for a in carried), ""
 
 
 def _unkeyed_reason(ref: str, alts: list[str], gt: str) -> str:
-    indices = {tok for tok in re.split(r"[/|]", gt) if tok not in (".", "0", "")}
-    if not indices:
-        return GT_NO_ALT
-    if len(indices) > 1:
-        return GT_MULTI_ALT
-    try:
-        alt = alts[int(next(iter(indices))) - 1]
-    except (ValueError, IndexError):
-        return GT_BAD_INDEX
-    if alt == "*":
-        return SPANNING_ALT
-    if alt.startswith("<") or "[" in alt or "]" in alt:
-        return SYMBOLIC_ALT
-    return NON_ACGTN
+    return _carried_alleles(ref, alts, gt)[1]
 
 
 def _side_allele_key(
     assembly: str, contig: str, pos: int, ref: str, alts: list[str], gt: str
 ) -> str | None:
-    """Exact allele key for the allele a side actually carries, or None.
+    """Exact key for the allele(s) a side actually carries, or None.
 
     hap.py merges truth and query alleles into one record, so the record ALT
-    list can hold alleles from both sides. The genotype tells us which ALT
-    this side carries. Conservative rules (anything else -> None):
-    the GT must reference exactly one distinct non-reference ALT, and REF/ALT
-    must be plain ACGTN sequence (no symbolic or spanning alleles).
+    list can hold alleles from both sides and ALT indices are not comparable
+    between runs. The genotype tells us which ALT sequence(s) this side
+    carries; the key uses the sequences, never the indices:
+
+    - one distinct ALT (0/1, 1/1): ``ASM|contig|POS|REF|ALT``
+    - het-alt (1/2): ``ASM|contig|POS|REF|ALT1,ALT2`` with the ALTs sorted,
+      so one record-side stays one event (hap.py gives one verdict for it).
+
+    Anything else (no ALT, more than two ALTs, '*', symbolic, non-ACGTN)
+    returns None and is reported as UNRESOLVED with a reason.
     """
-    indices = {tok for tok in re.split(r"[/|]", gt) if tok not in (".", "0", "")}
-    if len(indices) != 1:
+    carried, _reason = _carried_alleles(ref, alts, gt)
+    if carried is None:
         return None
-    try:
-        alt = alts[int(next(iter(indices))) - 1]
-    except (ValueError, IndexError):
-        return None
-    if not (_ALLELE_RE.match(ref) and _ALLELE_RE.match(alt)):
-        return None
-    return f"{assembly}|{contig}|{pos}|{ref.upper()}|{alt.upper()}"
+    return f"{assembly}|{contig}|{pos}|{ref.upper()}|{','.join(carried)}"
 
 
 def read_happy_vcf(path: Path, label: str, assembly: str = "GRCh38") -> RunCalls:

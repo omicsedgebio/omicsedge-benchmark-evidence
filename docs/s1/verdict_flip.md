@@ -34,17 +34,21 @@ Outputs: `OUT/events.tsv` (one row per side × allele) and `OUT/summary.json` (c
 - vcfdist and aardvark output adapters (engine axis, protocol Q2). Each needs its output format verified first.
 - Parquet output and stratification (genomic-context) annotation of rows.
 
-## Unresolved reasons (tool 0.2.0)
+## Identity rule `s1-gt-allele-exact/0.2.0` (tool 0.3.0)
+
+A side's key is built from the ALT *sequence(s)* its genotype carries, never from ALT indices (hap.py merges both sides' alleles into one record, so indices differ between runs). One distinct ALT (`0/1`, `1/1`) gives `ASM|contig|POS|REF|ALT`. A het-alt (`1/2`) gives `ASM|contig|POS|REF|ALT1,ALT2` with the ALTs sorted, so one record-side stays one event, matching hap.py's single verdict for it. Rule 0.1.0 left het-alts unresolved: in the chr20 pilot (run 51119249791) that was all 1,459 unresolved truth events in shared regions.
+
+## Unresolved reasons
 
 Every `UNRESOLVED` row carries an `unresolved_reason`. `summary.json` counts them by side, region class, run (A or B), reason and raw BD.
 
 | Reason | Meaning |
 |---|---|
 | `GT_NO_ALT` | the side's genotype carries no ALT allele (e.g. `0/0`, `./.`) |
-| `GT_MULTI_ALT` | two distinct ALT alleles (e.g. het-alt `1/2`) |
+| `GT_MULTI_ALT` | more than two distinct ALT alleles |
 | `GT_BAD_INDEX` | the genotype points to an ALT that is not in the record |
 | `SPANNING_ALT` | the carried ALT is `*` |
 | `SYMBOLIC_ALT` | the carried ALT is symbolic (`<DEL>`) or a breakend |
 | `NON_ACGTN` | REF or ALT has characters other than ACGTN |
 
-Reasons are diagnostic only. They do not change which events are linked. Whether to key any of these classes (for example, splitting het-alt genotypes per allele) is a protocol decision, made before freeze.
+Reasons are diagnostic only. They do not change which events are linked. Changing which classes are keyed changes the identity rule version and is recorded in the protocol before freeze.
