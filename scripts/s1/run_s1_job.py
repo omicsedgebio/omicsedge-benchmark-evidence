@@ -117,10 +117,39 @@ def fetch_query(sub: dict, work: Path, inputs: list[dict], contigs: list[str]) -
     return ready, header
 
 
-def slice_vcf(src: Path, contig: str, dest: Path) -> Path:
-    run(["bcftools", "view", "-r", contig, "-Oz", "-o", dest, src])
+# Deviation D6: records whose REF has any base other than A/C/G/T (IUPAC codes, N) are removed
+# from truth and query before comparison, and counted. vcfeval aborts when two files disagree on
+# such a REF (seen at chr1:248755122, R != N).
+NON_ACGT_REF = 'REF~"[^ACGTacgt]"'
+
+
+def slice_vcf(src: Path, contig: str, dest: Path) -> tuple[Path, int]:
+    hits = rp.subprocess.run(["bcftools", "view", "-H", "-r", contig, "-i", NON_ACGT_REF, str(src)],
+                             check=True, capture_output=True, text=True).stdout
+    removed = sum(1 for line in hits.splitlines() if line.strip())
+    run(["bcftools", "view", "-r", contig, "-e", NON_ACGT_REF, "-Oz", "-o", dest, src])
     run(["bcftools", "index", "--tbi", "--force", dest])
-    return dest
+    return dest, removed
+
+
+def selftest_ref_filter(work: Path) -> dict:
+    """Prove on this runner that the D6 filter keeps A/C/G/T REFs and removes IUPAC/N REFs."""
+    d = work / "selftest"
+    d.mkdir(parents=True, exist_ok=True)
+    text = ("##fileformat=VCFv4.2\n##contig=<ID=chr1,length=1000>\n"
+            "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\n"
+            "chr1\t10\t.\tA\tG\t.\tPASS\t.\nchr1\t20\t.\tR\tA\t.\tPASS\t.\n"
+            "chr1\t30\t.\tN\tA\t.\tPASS\t.\nchr1\t40\t.\tACGT\tA\t.\tPASS\t.\n")
+    (d / "t.vcf").write_text(text)
+    run(["bcftools", "view", "-Oz", "-o", d / "t.vcf.gz", d / "t.vcf"])
+    run(["bcftools", "index", "--tbi", "--force", d / "t.vcf.gz"])
+    out, removed = slice_vcf(d / "t.vcf.gz", "chr1", d / "out.vcf.gz")
+    kept = rp.subprocess.run(["bcftools", "view", "-H", str(out)], check=True, capture_output=True,
+                             text=True).stdout.split("\n")
+    kept_pos = [line.split("\t")[1] for line in kept if line.strip()]
+    if removed != 2 or kept_pos != ["10", "40"]:
+        raise rp.PilotConfigError(f"REF filter self-test failed: removed={removed}, kept={kept_pos}")
+    return {"removed": removed, "kept_positions": kept_pos}
 
 
 class RowSink:
@@ -173,12 +202,14 @@ def run_contig(cfg, sample_cfg, contig, length, tools, files, ctx_beds, query_fu
     run(["samtools", "faidx", ref])
     sdf = cdir / f"{contig}.sdf"
     run([tools["rtg_exe"], "format", "-o", sdf, ref])
-    query = slice_vcf(query_full, contig, cdir / "query.vcf.gz")
+    query, removed_q = slice_vcf(query_full, contig, cdir / "query.vcf.gz")
+    non_acgt = {"query": removed_q}
     contexts = {cid: read_regions(p[contig]) for cid, p in ctx_beds.items()}
 
     happy_runs, av_runs, regions, record = {}, {}, {}, {"status": "COMPARED", "happy": {}, "aardvark": {}}
     for label in sample_cfg["truths"]:
-        tvcf = slice_vcf(files[f"truth_vcf:{label}"], contig, cdir / f"truth.{label}.vcf.gz")
+        tvcf, removed_t = slice_vcf(files[f"truth_vcf:{label}"], contig, cdir / f"truth.{label}.vcf.gz")
+        non_acgt[f"truth:{label}"] = removed_t
         tbed = files[f"truth_bed_split:{label}"][contig]
         regions[label] = read_regions(tbed)
         prefix = cdir / "happy" / f"{sid}.{label}.{contig}"
@@ -215,6 +246,7 @@ def run_contig(cfg, sample_cfg, contig, length, tools, files, ctx_beds, query_fu
         comps["truth:aardvark"] = summarize_comparison(rows, summ, contexts)
         flip_sink.write((r for r in rows if r["status"] == FLIP), comparison="truth:aardvark")
     record["comparisons"] = comps
+    record["non_acgt_ref_removed"] = non_acgt
     record["wall_seconds"] = round(time.monotonic() - t0, 1)
     shutil.rmtree(cdir, ignore_errors=True)
     return record
@@ -229,6 +261,7 @@ def _job(args, cfg, work, out, logs, inputs) -> dict:
     aardvark_exe, av_runtime = rp.setup_aardvark(cfg, work, inputs)
     runtime.update(av_runtime)
     runtime["engine_identity_rule"] = ENGINE_IDENTITY_RULE
+    runtime["ref_filter_selftest"] = selftest_ref_filter(work)
     tools = {"happy_base": happy_base, "rtg_version": runtime["rtg_version"], "aardvark_exe": aardvark_exe,
              "rtg_exe": work / "tools" / f"rtg-tools-{runtime['rtg_version']}" / "rtg"}
 

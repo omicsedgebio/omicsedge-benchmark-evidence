@@ -4,7 +4,7 @@
 
 **Programme:** OmicsEdge Evidence Atlas, Study S1
 **Author:** Priyansh Pathak (OmicsEdge). No AI co-authors.
-**Status:** **FROZEN 2026-12-22.** Approved by Priyansh Pathak. **Revision v1.0.1** (2026-12-22) adds deviations D1–D5 (§13), each made before any confirmatory result was seen.
+**Status:** **FROZEN 2026-12-22.** Approved by Priyansh Pathak. **Revision v1.0.1** (2026-12-22) adds deviations D1–D5, and **revision v1.0.2** adds D6–D8 (§13). Each was made before any flip rate or hypothesis quantity of the confirmatory data was seen.
 - The lock is `docs/s1/s1_protocol.lock`, verified with `python scripts/s1/freeze_s1_protocol.py --check`. The git tag is `s1-protocol-v1.0`.
 - After the freeze, every change is entered in the deviations log (§13).
 
@@ -245,6 +245,9 @@ All pins are in `config/s1/genome.json`. The code refuses a confirmatory run whi
 | 2026-12-22 | §8.2, §10 | **D3.** A job that compares no chromosome is reported as `S1_JOB_EXCLUDED_ALL_CONTIGS`, not as a pass, and its reasons are shown in the job summary. It does not count as a mechanical failure under §10. | Run 51162981859 reported such a job as a pass. Reporting only. | Before. |
 | 2026-12-22 | §4 | **D5.** The dry run adds a header-only survey of all 190 query VCFs (`scripts/s1/header_survey.py`). It applies D2 and the frozen header check per chromosome and records which chromosomes each callset would contribute, and why. No variant record is read. | Find any other mechanical eligibility problem before the confirmatory run rather than during it. | Before. |
 | 2026-12-22 | §7, §9 | **D4.** Run 51162981859 is cancelled and **none of its outputs are used or inspected**. All 190 jobs are re-run from the v1.0.1 commit, so every job uses the same code. | Consistency across jobs after D1–D3. | Before. No result files of that run were opened. |
+| 2026-12-22 | §4, §6 | **D6.** Before comparison, records whose REF contains any base other than A/C/G/T (IUPAC codes such as `R`, or `N`) are removed from the truth and query VCFs. The count is recorded per chromosome and file (`non_acgt_ref_removed`). Every job self-tests the filter on the runner at start-up and stops if it misbehaves. | In run 51169463618, HG002/0GOOR and HG002/BARQS both failed on chr1 against v5.0q: vcfeval aborted with "Records at chr1:248755122 disagree on what the reference bases should be! (R != N)". Such records have no defined reference allele, so they cannot be benchmarked. The filter applies to every file and is blind to performance. | Before. Only error logs were read. |
+| 2026-12-22 | §7, §9 | **D7.** Run 51169463618 is cancelled. None of its outputs are used, and all 190 jobs are re-run from the v1.0.2 commit. **Disclosure:** while diagnosing, the tail of the HG002/0GOOR chr1 aardvark log showed aardvark's own chr1 summary against v4.2.1 (recall 0.989, precision 0.980). No flip count, flip rate or hypothesis quantity was seen. | Consistency across jobs after D6. | Before any hypothesis quantity was seen. One aggregate engine metric for one callset and one chromosome was seen, as disclosed. |
+| 2026-12-22 | §10 | **D8.** From the v1.0.2 run onward, a further mechanical failure is handled without cancelling the run. The cause is fixed and logged, and **only the failed jobs** are re-run, provided the fix's trigger condition is recorded as absent in every job that already passed (for example a D6-style count of 0). Otherwise all jobs are re-run. | Avoids repeated full re-runs while keeping every job on equivalent code. | Before. |
 
 ## 14. Decisions (all made by Priyansh Pathak, 2026-12-22, before freeze)
 
