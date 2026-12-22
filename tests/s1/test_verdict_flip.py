@@ -261,7 +261,7 @@ def test_unresolved_rows_carry_reason_and_summary_counts_them(scenario):
     total = sum(e["n"] for e in summary["unresolved_reasons"])
     assert total == len(unresolved)
     assert {e["run"] for e in summary["unresolved_reasons"]} == {"A", "B"}
-    assert summary["tool_version"] == "s1-verdict-flip/0.3.0"
+    assert summary["tool_version"] == "s1-verdict-flip/0.4.0"
     assert summary["identity_rule"] == "s1-gt-allele-exact/0.2.0"
 
 
@@ -277,3 +277,29 @@ def test_unresolved_rows_carry_reason_and_summary_counts_them(scenario):
 )
 def test_allele_keys(alts, gt, expected):
     assert vf._side_allele_key("GRCh38", "chr1", 10, "A", alts, gt) == expected
+
+
+def test_attribution_decomposes_each_runs_verdicts(scenario):
+    _rows, summary, *_ = scenario
+    att = summary["attribution"]
+    assert att["A"] == {
+        "QUERY:FP": {"BORDER_OR_OUTSIDE": 1, "FLIP_FROM_TP": 1, "SAME_VERDICT": 1, "UNRESOLVED": 1},
+        "QUERY:TP": {"FLIP_FROM_FP": 1, "SAME_VERDICT": 1},
+        "TRUTH:FN": {"SAME_VERDICT": 1},
+        "TRUTH:TP": {"EVENT_ONLY_IN_RUN": 1, "SAME_VERDICT": 1},
+    }
+    assert att["B"] == {
+        "QUERY:FP": {"BORDER_OR_OUTSIDE": 1, "FLIP_FROM_TP": 1, "REGION_ONLY_IN_RUN": 1,
+                     "SAME_VERDICT": 1, "UNRESOLVED": 1},
+        "QUERY:TP": {"FLIP_FROM_FP": 1, "SAME_VERDICT": 1},
+        "TRUTH:FN": {"SAME_VERDICT": 1},
+        "TRUTH:TP": {"EVENT_ONLY_IN_RUN": 1, "SAME_VERDICT": 1},
+    }
+
+
+def test_attribution_totals_equal_per_run_verdict_counts(scenario):
+    rows, summary, *_ = scenario
+    for run, col in (("A", "verdict_a"), ("B", "verdict_b")):
+        for side_verdict, cats in summary["attribution"][run].items():
+            side, verdict = side_verdict.split(":")
+            assert sum(cats.values()) == sum(1 for r in rows if r["side"] == side and r[col] == verdict)

@@ -155,14 +155,15 @@ For HG002 with v4.2.1 and hap.py, recompute aggregate SNP/INDEL precision and re
 | Date | Section | Change | Reason | Before or after seeing confirmatory results? |
 |---|---|---|---|---|
 
-## 14. Decisions needed from you before freezing
-1. Study name and home: "Atlas Study S1" inside `omicsedge-benchmark-evidence` (branch from a fresh `origin/main`), or a new repo?
-2. Roadmap: approve pausing M1B–M6 (versioned amendment note; M0 files untouched).
-3. Confirm the thresholds in §3 (0.1% / 1% / 5× / 50%), or set your own.
-4. Data licence for the S1 release: CC0 (matches the source) or CC-BY-4.0.
-5. Storage for intermediates: Zenodo only, GitHub Releases, or a small paid bucket (≤ CAD $20).
-6. Curation: are you the curator, and is a second independent curator available (stronger result)?
-7. PHSA disclosure timing.
+## 14. Decisions (recorded 2026-12-22)
+Decided by Priyansh Pathak on Claude's recommendations, after the chr20 development pilot (runs 51114175675, 51119249791, 51123640160):
+1. **Home:** Atlas Study S1 inside `omicsedge-benchmark-evidence`.
+2. **Roadmap:** M1B and later Atlas milestones are **paused** while S1 runs. M0 files are untouched; M1A is complete and archived.
+3. **Thresholds:** the §3 thresholds (0.1% / 1% / 5× / 50%) are kept **unchanged**. They were written before the pilot and were not altered after its results were seen.
+4. **Data licence for S1 outputs:** **CC-BY-4.0**. Source data remain CC0.
+5. **Storage:** Zenodo for the released dataset, GitHub Releases for run archives; $0.
+6. **Curation:** Priyansh Pathak is the **single curator**; no second independent curator is available. Mitigation: a blinded re-review of a seeded-random 20% of the curated flips, at least two weeks after the first pass, with intra-curator agreement (Cohen's kappa) reported. The single-curator design is stated as a limitation.
+7. **PHSA disclosure:** made **before** the preprint is posted.
 
 ## 15. Verification steps still open (I do these before freezing)
 - Read the v5.0q README and preprint Methods: file names, GRCh38 availability, exclusions, recommended stratification version.

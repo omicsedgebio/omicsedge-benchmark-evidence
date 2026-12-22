@@ -589,7 +589,8 @@ and released. M0 itself does **not** mean any of the following:
 - an ML model has been trained. None has, and no ML threshold is active.
 - automated evidence admission is running. It is not.
 - M1 is complete. It is not; only the bounded M1A pilot is complete, and
-  M1B has not started.
+  M1B has not started; it is paused while Study S1 (benchmark verdict
+  stability, in development) runs.
 
 ## Goal
 
@@ -666,7 +667,7 @@ The current values are provisional placeholders, pending M2 calibration.
 ```text
 M0  Expansion protocol            FROZEN / APPROVED (2026-10-01)
 M1A Bounded metadata pilot        PILOT COMPLETE / ARCHIVED (2026-12-22)
-M1B Automated metadata catalog    not started
+M1B Automated metadata catalog    paused (Study S1 in progress)
 M2  Normalization engine          not started
 M3  Eligibility engine            not started
 M4  Human multi-platform release  not started

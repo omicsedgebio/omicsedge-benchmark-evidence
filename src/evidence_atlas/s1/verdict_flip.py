@@ -38,7 +38,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Iterator
 
-TOOL_VERSION = "s1-verdict-flip/0.3.0"
+TOOL_VERSION = "s1-verdict-flip/0.4.0"
 IDENTITY_RULE = "s1-gt-allele-exact/0.2.0"
 
 SIDES = ("TRUTH", "QUERY")
@@ -441,6 +441,57 @@ def compare_runs(
     return rows, summarize(rows, run_a, run_b)
 
 
+# Attribution categories: where each run's verdicts come from, relative to the other run.
+SAME_VERDICT = "SAME_VERDICT"  # SHARED region, linked, same verdict in both runs
+NEWLY_ASSESSED = "NEWLY_ASSESSED"  # SHARED region, linked, the other run gave a non-core decision
+EVENT_ONLY_IN_RUN = "EVENT_ONLY_IN_RUN"  # SHARED region, the event exists only in this run
+REGION_ONLY_IN_RUN = "REGION_ONLY_IN_RUN"  # inside this run's regions only
+BORDER_OR_OUTSIDE = "BORDER_OR_OUTSIDE"  # straddles a boundary, or outside both region sets
+ATTRIBUTED_VERDICTS = ("TP", "FP", "FN")
+
+
+def attribute(rows: Iterable[dict[str, object]]) -> dict[str, dict[str, dict[str, int]]]:
+    """Decompose each run's TP/FP/FN counts by where they come from.
+
+    For run X (A or B) and verdict v, every row whose X-side verdict is v is
+    put in exactly one category, so the categories sum to that run's total:
+    SAME_VERDICT, FLIP_FROM_<other verdict>, NEWLY_ASSESSED,
+    EVENT_ONLY_IN_RUN, REGION_ONLY_IN_RUN, BORDER_OR_OUTSIDE, UNRESOLVED or
+    DUPLICATE. This is what separates "the benchmark re-judged the same
+    calls" from "the benchmark covers new regions or new truth variants".
+    """
+    out: dict[str, dict[str, dict[str, int]]] = {}
+    for run, mine, other, own_region in (
+        ("A", "verdict_a", "verdict_b", A_ONLY_REGION),
+        ("B", "verdict_b", "verdict_a", B_ONLY_REGION),
+    ):
+        per_side: dict[str, dict[str, int]] = {}
+        for r in rows:
+            v = str(r[mine])
+            if v not in ATTRIBUTED_VERDICTS:
+                continue
+            link, region, vo = str(r["link_state"]), str(r["region_class"]), str(r[other])
+            if link in (UNRESOLVED, DUPLICATE):
+                cat = link
+            elif region == SHARED and link == LINKED:
+                if vo == v:
+                    cat = SAME_VERDICT
+                elif vo in CORE_VERDICTS:
+                    cat = f"FLIP_FROM_{vo}"
+                else:
+                    cat = NEWLY_ASSESSED
+            elif region == SHARED:
+                cat = EVENT_ONLY_IN_RUN
+            elif region == own_region:
+                cat = REGION_ONLY_IN_RUN
+            else:
+                cat = BORDER_OR_OUTSIDE
+            bucket = per_side.setdefault(f"{r['side']}:{v}", {})
+            bucket[cat] = bucket.get(cat, 0) + 1
+        out[run] = {k: dict(sorted(v.items())) for k, v in sorted(per_side.items())}
+    return out
+
+
 def summarize(rows: Iterable[dict[str, object]], run_a: RunCalls, run_b: RunCalls) -> dict[str, object]:
     """Counts by side x region x link/status, and SHARED-region flip rates.
 
@@ -491,6 +542,7 @@ def summarize(rows: Iterable[dict[str, object]], run_a: RunCalls, run_b: RunCall
             {"side": s, "region_class": reg, "link_state": link, "status": st, "n": n}
             for (s, reg, link, st), n in sorted(counts.items())
         ],
+        "attribution": attribute(rows),
         "unresolved_reasons": [
             {"side": s, "region_class": reg, "run": run_label, "reason": reason, "raw_bd": bd, "n": n}
             for (s, reg, run_label, reason, bd), n in sorted(unresolved.items())

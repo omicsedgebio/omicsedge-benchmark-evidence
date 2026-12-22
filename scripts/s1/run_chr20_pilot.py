@@ -212,6 +212,24 @@ def happy(base: list[str], truth: Path, query: Path, bed: Path, ref: Path, sdf: 
     return {"argv": [str(a) for a in argv], "wall_seconds": round(time.monotonic() - t0, 1)}
 
 
+def happy_totals(summary_csv: Path) -> dict[str, int]:
+    """hap.py's own TRUTH.TP / TRUTH.FN / QUERY.FP, SNP + INDEL, Filter=ALL.
+
+    summary.csv has no QUERY.TP column, so query TPs are not reconciled.
+    """
+    import csv
+
+    totals = {"TRUTH:TP": 0, "TRUTH:FN": 0, "QUERY:FP": 0}
+    with summary_csv.open(newline="") as handle:
+        for row in csv.DictReader(handle):
+            if row.get("Filter") != "ALL":
+                continue
+            totals["TRUTH:TP"] += int(row["TRUTH.TP"])
+            totals["TRUTH:FN"] += int(row["TRUTH.FN"])
+            totals["QUERY:FP"] += int(row["QUERY.FP"])
+    return totals
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", type=Path, default=Path("config/s1/chr20_pilot.json"))
@@ -293,6 +311,18 @@ def _pipeline(args, cfg, work, out, logs, inputs, started, t_start) -> int:
                 k = f"{e['side']}:{e['run']}:{e['reason']}"
                 shared_unresolved[k] = shared_unresolved.get(k, 0) + e["n"]
         record["shared_region_unresolved"] = dict(sorted(shared_unresolved.items()))
+        record["attribution"] = summary["attribution"]
+        # Our counts are per record-side; hap.py counts per variant after its own
+        # decomposition, so small differences are expected. Reported, not asserted.
+        recon = {}
+        for run_label, truth_label in (("A", a), ("B", b)):
+            csv_path = out / sid / f"happy_summary.{truth_label}.csv"
+            ours = {k: sum(v.values()) for k, v in summary["attribution"][run_label].items()}
+            recon[truth_label] = {
+                "happy": happy_totals(csv_path) if csv_path.exists() else None,
+                "verdict_flip": {k: ours.get(k, 0) for k in ("TRUTH:TP", "TRUTH:FN", "QUERY:FP")},
+            }
+        record["reconciliation"] = recon
         submissions.append(record)
         shutil.rmtree(work / "happy" / sid, ignore_errors=True)
 
