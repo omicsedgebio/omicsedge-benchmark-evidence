@@ -26,7 +26,6 @@ import subprocess
 import sys
 import time
 import urllib.request
-import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -94,11 +93,11 @@ def setup_comparator(work: Path) -> tuple[list[str], dict]:
     rtg_zip = download(rtg["linux_x64_archive_url"], work / "tools" / "rtg.zip")
     check_digest(rtg_zip, sha256=rtg["linux_x64_archive_sha256"])
     rtg_root = work / "tools"
-    if not (rtg_root / f"rtg-tools-{rtg['version']}").exists():
-        zipfile.ZipFile(rtg_zip).extractall(rtg_root)
+    # unzip (not zipfile) keeps the archive's Unix execute bits, as Atlas v1 did.
+    run(["unzip", "-q", "-o", rtg_zip, "-d", rtg_root])
     rtg_dir = rtg_root / f"rtg-tools-{rtg['version']}"
-    for exe in (rtg_dir / "rtg", *rtg_dir.glob("jre/bin/*")):
-        exe.chmod(0o755)
+    if not (rtg_dir / "rtg").exists():
+        raise PilotConfigError("RTG executable missing after unzip")
     run(["docker", "pull", image])
     mount = str(work.resolve())
     base = ["docker", "run", "--rm", "--volume", f"{mount}:{mount}",

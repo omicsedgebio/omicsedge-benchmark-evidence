@@ -36,7 +36,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -e '.[dev]' PyYAML==6.0.3
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends bcftools samtools tabix time
+          sudo apt-get install -y --no-install-recommends bcftools samtools tabix time unzip
 
       - name: Verify frozen v1 and M0 artifacts before the pilot
         run: |
