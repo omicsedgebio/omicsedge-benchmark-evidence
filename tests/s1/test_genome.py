@@ -49,13 +49,11 @@ def test_confirmatory_excludes_chr20_and_is_refused_before_freeze():
 def test_confirmatory_needs_every_pin():
     cfg = copy.deepcopy(CFG)
     cfg["stage"] = "frozen"
+    assert gn.unpinned_inputs(cfg) == []
+    assert len(gn.plan_jobs(cfg, "confirmatory")) == 190
+    cfg["samples"]["HG003"]["truths"]["v4.2.1"]["vcf"]["sha256"] = None
     with pytest.raises(gn.GenomeConfigError, match="HG003.truths.v4.2.1.vcf"):
         gn.plan_jobs(cfg, "confirmatory")
-    for sample in ("HG003", "HG004"):
-        for part in ("vcf", "tbi", "bed"):
-            cfg["samples"][sample]["truths"]["v4.2.1"][part]["sha256"] = "a" * 64
-    jobs = gn.plan_jobs(cfg, "confirmatory")
-    assert len(jobs) == 190
 
 
 def test_rules_reject_chr20_in_confirmatory_and_duplicate_ids():
@@ -67,3 +65,10 @@ def test_rules_reject_chr20_in_confirmatory_and_duplicate_ids():
     cfg["samples"]["HG002"]["submissions"].append({"submission_id": "ES3XW", "sha256": "b" * 64})
     with pytest.raises(gn.GenomeConfigError):
         gn.validate_genome_config(cfg, "dry-run")
+
+
+def test_challenge_results_pinned_for_every_job_submission():
+    for sample, s in CFG["samples"].items():
+        assert set(s["challenge_results"]) == {x["submission_id"] for x in s["submissions"]}
+        assert all(len(v["sha256"]) == 64 and v["url"].endswith(f"_{sample}.extended.csv")
+                   for v in s["challenge_results"].values())
