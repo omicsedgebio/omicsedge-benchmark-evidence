@@ -18,7 +18,7 @@
 ## 2. Questions
 - **Q1 (primary).** For public HG002 callsets, what fraction of benchmark events change verdict between GIAB v4.2.1 and v5.0q **within the benchmark region both versions share**? How does that fraction vary by genomic context, variant type and sequencing technology?
 - **Q2.** With the truth set held fixed, how often does the verdict change between comparison engines (hap.py with vcfeval, vcfdist, aardvark)? Same breakdowns as Q1.
-- **Q3 (ML).** Can a model predict *which* verdicts are fragile from features available **before** benchmarking? Does it beat a context-only baseline on held-out chromosomes and held-out submissions, with calibrated probabilities and controlled abstention?
+- **Q3 (ML). Moved to a follow-up study before freeze (§16); not part of S1.** Can a model predict *which* verdicts are fragile from features available **before** benchmarking? Does it beat a context-only baseline on held-out chromosomes and held-out submissions, with calibrated probabilities and controlled abstention?
 - **Q4 (curation).** In a blinded random sample of flips, which verdict do the read evidence and the assemblies support?
 
 ## 3. Pre-registered hypotheses and decision thresholds
@@ -29,7 +29,7 @@ All thresholds are **proposed** and must be confirmed by you before freezing.
 | H1 | Truth-version flips concentrate in difficult contexts | Flip rate in the union of GIAB difficult strata vs `notinalldifficultregions`, per submission, then pooled | Rate ratio ≥ 5 and the 95% bootstrap CI (resampling submissions) excludes 1 |
 | H2 | Truth-version flips aren't negligible | Shared-region flip rate per submission | Median across submissions ≥ 0.1% of events, **or** ≥ 1% of events in at least one of the five frozen Atlas contexts. **If not met, report as a negative result.** |
 | H3 | Engine flips are smaller than truth-version flips | Paired per-submission comparison (Q1 vs Q2 rates, HG002) | Wilcoxon signed-rank p < 0.05 with engine rate < truth rate |
-| H4 | Fragility is predictable beyond context | Held-out AUPRC of the main model minus the context-only baseline | Difference > 0 with 95% CI excluding 0 on the final test split |
+| H4 | *(moved to the follow-up study, §16)* Fragility is predictable beyond context | Held-out AUPRC of the main model minus the context-only baseline | Difference > 0 with 95% CI excluding 0 on the final test split |
 | H5 | Newer truth is usually right | Blinded curation of sampled truth-version flips | Lower 95% bound of "v5.0q supported" > 50% among decidable cases |
 
 The primary outcome is **H2 on the shared region**. H1 and H3–H5 are secondary. No other hypothesis tests will be reported as confirmatory. Anything else is labelled exploratory.
@@ -91,7 +91,7 @@ For HG002 with v4.2.1 and hap.py, recompute aggregate SNP/INDEL precision and re
 - Tests for H1–H3 as in §3.
 - Scope-change tables reported separately.
 
-### 8.3 Q3 verdict-fragility model
+### 8.3 Q3 verdict-fragility model (moved to a follow-up study; kept here as its starting design, §16)
 - **Unit:** a query-side or truth-side event in the `SHARED` region that is linked across both truth versions (HG002).
 - **Label:** `fragile = 1` if its core verdict differs between v4.2.1 and v5.0q under hap.py. Secondary label: differs across any engine.
 - **Features:** pre-benchmark only. **No truth-derived feature, and no engine output.**
@@ -195,3 +195,18 @@ Decided by Priyansh Pathak on Claude's recommendations, after the chr20 developm
   - The H3 decision rule in §3 is **unchanged**. The pilot pointed against H3 (engine flips larger). That is recorded here openly and does not alter the rule. The two-sided Wilcoxon p-value and the median paired ratio are reported as descriptive statistics.
   - Unlinked engine events (ONLY_A / ONLY_B) and unkeyable entries are reported with counts, never counted as flips.
 - **ES3XW / J04SL.** Headers are identical for all three samples and carry no caller provenance (run 51144917463). Both stay excluded from HG002. The NIST note about the duplicate is optional and needs owner approval to send.
+- **Q3/H4 moved to a follow-up study (decided by the owner 2026-12-22, before freeze).**
+  - **Scope.** S1's confirmatory questions are Q1, Q2, Q4 and Q5 (H1, H2, H3, H5). Q3/H4 is not tested or reported in S1.
+  - **Why it moved:**
+    - a pre-registered model needs its features, models and thresholds fixed before freeze, which would delay S1 by weeks;
+    - the pilot suggests a context-only model would largely restate H1;
+    - engine disagreement (Q2) turned out to be the larger, more useful prediction target and needs its own design.
+  - **Split fixed now, so S1 cannot contaminate the follow-up.** These are recorded in `config/s1/genome.json` (`follow_up_ml`), checked by code and covered by the freeze lock:
+    - chromosome split: train chr1–10, validation chr11–16, test chr17, 18, 19, 21, 22 (as in §8.3);
+    - 12 of the 58 non-pilot HG002 callsets (about 20%; seed 20261223) held out entirely, listed in the config.
+  - **Pilot callsets are not eligible to be held out,** because they were inspected during development. Reusing the pilot seed would have re-drawn them, so the held-out draw uses a separate seed.
+  - **Rules for S1:**
+    - S1 reports only aggregate tables for validation/test chromosomes and held-out callsets;
+    - the Q4 curation sample (§8.4) is drawn from train chromosomes (chr1–10) and non-held-out callsets only;
+    - nobody inspects per-event rows of test chromosomes or held-out callsets before the follow-up protocol is frozen.
+  - **Data kept for the follow-up.** The confirmatory run keeps full hap.py-vs-aardvark event rows (`engine_events.tsv.gz`) as well as the Q1 rows, so the follow-up needs no second genome-wide run. Query-VCF features such as QUAL, GQ and DP will be re-extracted from the pinned public VCFs.

@@ -717,6 +717,9 @@ Current state:
   be frozen and tagged before the genome-wide confirmatory run. Its decision
   thresholds are set in the draft and are not changed in light of pilot
   figures.
+- **ML is not part of S1.** Predicting which verdicts are fragile is planned as a separate
+  follow-up study. Its train/validation/test split and held-out callsets are fixed in the S1
+  config before any confirmatory output exists, so S1 cannot leak into its test data.
 - **Scope.** No change to Atlas v1.0.0 or the M0 protocol. No ranking of
   callers or technologies. No clinical interpretation.
 

@@ -35,6 +35,16 @@ GIAB = "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/Ashkena
 PARENT_DIRS = {"HG003": "HG003_NA24149_father", "HG004": "HG004_NA24143_mother"}
 HG002_EXCLUDED = {"ES3XW": "EXCLUDED_ARCHIVE_INTEGRITY", "J04SL": "EXCLUDED_ARCHIVE_INTEGRITY"}
 CONTIGS = [f"chr{i}" for i in range(1, 23) if i != 20]
+# Follow-up ML study split (protocol draft section 8.3, fixed in the S1 freeze).
+ML_SPLIT = {
+    "train": [f"chr{i}" for i in range(1, 11)],
+    "validation": [f"chr{i}" for i in range(11, 17)],
+    "test": ["chr17", "chr18", "chr19", "chr21", "chr22"],
+}
+# A separate seed from the pilot draw (20261222): reusing it makes random.sample pick the same
+# first items, i.e. the pilot callsets. Pilot callsets were inspected in development, so they
+# are not eligible to be held out as unseen.
+ML_SEED, ML_HELD_OUT_K = 20261223, 12
 COLUMNS = ("submission_id", "sample", "url", "size", "sha256")
 
 
@@ -86,6 +96,27 @@ def parent_truth(sample: str) -> dict:
     return out
 
 
+def follow_up_ml(hg002_ids: list[str], pilot_ids: list[str]) -> dict:
+    import random
+
+    pool = sorted(set(hg002_ids) - set(pilot_ids))
+    held_out = sorted(random.Random(ML_SEED).sample(pool, ML_HELD_OUT_K))
+    return {
+        "status": "Q3/H4 moved out of S1 to a separate follow-up study (decided 2026-12-22, before freeze).",
+        "split": ML_SPLIT,
+        "held_out_submissions": {"sample": "HG002", "seed": ML_SEED, "k": ML_HELD_OUT_K,
+                                 "pool_excludes_pilot": sorted(pilot_ids),
+                                 "draw": "sorted(random.Random(seed).sample(sorted(pool), k))",
+                                 "selected": held_out},
+        "rules": [
+            "S1 reports only aggregate tables for validation/test chromosomes and held-out submissions.",
+            "S1 curation (Q4) samples flips from train chromosomes and non-held-out submissions only.",
+            "No one inspects per-event rows of test chromosomes or held-out submissions before the "
+            "follow-up protocol is frozen.",
+        ],
+    }
+
+
 def build(rows: list[dict[str, str]], pilot: dict, results: list[dict[str, str]] | None = None) -> dict:
     if results is None:
         results = read_snapshot(RESULTS_SNAPSHOT)
@@ -132,6 +163,8 @@ def build(rows: list[dict[str, str]], pilot: dict, results: list[dict[str, str]]
         "dry_run": {"contigs": [pilot["contig"]],
                     "jobs": [{"sample": s, "submission_id": "K33QJ"} for s in SAMPLES]},
         "samples": samples,
+        "follow_up_ml": follow_up_ml([s["submission_id"] for s in samples["HG002"]["submissions"]],
+                                     pilot["selection"]["selected"]),
     }
 
 

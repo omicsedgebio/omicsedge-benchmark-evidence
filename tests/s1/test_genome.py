@@ -72,3 +72,25 @@ def test_challenge_results_pinned_for_every_job_submission():
         assert set(s["challenge_results"]) == {x["submission_id"] for x in s["submissions"]}
         assert all(len(v["sha256"]) == 64 and v["url"].endswith(f"_{sample}.extended.csv")
                    for v in s["challenge_results"].values())
+
+
+def test_follow_up_ml_split_is_fixed_and_checked():
+    ml = CFG["follow_up_ml"]
+    assert ml["split"]["test"] == ["chr17", "chr18", "chr19", "chr21", "chr22"]
+    assert len(ml["held_out_submissions"]["selected"]) == 12
+    gn.validate_genome_config(CFG, "dry-run")
+    cfg = copy.deepcopy(CFG)
+    cfg["follow_up_ml"]["split"]["test"].append("chr1")
+    with pytest.raises(gn.GenomeConfigError, match="partition"):
+        gn.validate_genome_config(cfg, "dry-run")
+    cfg = copy.deepcopy(CFG)
+    cfg["follow_up_ml"]["held_out_submissions"]["selected"][0] = "ZZZZZ"
+    with pytest.raises(gn.GenomeConfigError, match="seeded draw"):
+        gn.validate_genome_config(cfg, "dry-run")
+
+
+def test_held_out_submissions_exclude_pilot_callsets():
+    held = CFG["follow_up_ml"]["held_out_submissions"]
+    pilot = json.loads((ROOT / "config/s1/chr20_pilot.json").read_text())["selection"]["selected"]
+    assert held["pool_excludes_pilot"] == sorted(pilot)
+    assert not set(held["selected"]) & set(pilot)

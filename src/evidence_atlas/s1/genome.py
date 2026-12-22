@@ -68,6 +68,19 @@ def validate_genome_config(cfg: dict[str, Any], mode: str) -> None:
         comp = s["comparison"]
         if comp is not None and set(comp["order"]) != set(s["truths"]):
             raise GenomeConfigError(f"{sample}: comparison truths differ from the configured truths")
+    ml = cfg.get("follow_up_ml")
+    if ml is None:
+        raise GenomeConfigError("follow_up_ml split must be fixed before any confirmatory output")
+    parts = [set(ml["split"][k]) for k in ("train", "validation", "test")]
+    if set().union(*parts) != set(cfg["contigs"]) or sum(map(len, parts)) != len(cfg["contigs"]):
+        raise GenomeConfigError("follow_up_ml split must partition the confirmatory contigs exactly")
+    held = ml["held_out_submissions"]
+    pool = sorted({s["submission_id"] for s in cfg["samples"][held["sample"]]["submissions"]}
+                  - set(held["pool_excludes_pilot"]))
+    import random
+
+    if sorted(random.Random(held["seed"]).sample(pool, held["k"])) != held["selected"]:
+        raise GenomeConfigError("follow_up_ml held-out submissions do not match the seeded draw")
     if mode == "confirmatory":
         if cfg.get("stage") != "frozen":
             raise GenomeConfigError("confirmatory runs need a frozen config (stage == 'frozen')")
