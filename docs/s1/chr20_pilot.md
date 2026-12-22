@@ -9,7 +9,8 @@ Status: **DEVELOPMENT ONLY**. These results debug the pipeline and project compu
 1. downloads the VCF and checks its sha256 against the NIST metadata record and against NIST's `.sha256` sidecar;
 2. checks that the header declares `chr20` with the GRCh38 length. If it doesn't, the submission is recorded as `EXCLUDED_*` with a reason, never dropped silently;
 3. runs hap.py 0.3.15 with RTG vcfeval 3.12.1, using the digest-pinned Atlas v1 comparator lock (`environment/comparator-lock.yaml`), on chr20 against GIAB HG002 v4.2.1 and v5.0q, each with its own benchmark BED;
-4. compares the two annotated VCFs event by event (`evidence_atlas.s1.verdict_flip`).
+4. compares the two annotated VCFs event by event (`evidence_atlas.s1.verdict_flip`);
+5. reports shared-region flip rates for the five Atlas v1 contexts and the H1 DIFFICULT / NON_DIFFICULT split (`evidence_atlas.s1.contexts`).
 
 ## Inputs (pinned in `config/s1/chr20_pilot.json`)
 

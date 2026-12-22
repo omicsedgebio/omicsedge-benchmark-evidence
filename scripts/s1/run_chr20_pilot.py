@@ -30,6 +30,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from evidence_atlas.s1 import TOOL_VERSION
+from evidence_atlas.s1.contexts import context_flip_rates
 from evidence_atlas.s1.pilot import (
     PilotConfigError,
     check_digest,
@@ -168,6 +169,21 @@ def prepare_truth(cfg: dict, label: str, work: Path, inputs: list[dict]) -> tupl
     return sliced, bed_c
 
 
+def prepare_contexts(cfg: dict, work: Path, inputs: list[dict]) -> dict:
+    """Download the pinned context BEDs and keep only the pilot contig."""
+    contexts = {}
+    for spec in cfg["contexts"]["beds"]:
+        cid = spec["context_id"]
+        bed_gz = fetch_pinned(spec, work / "contexts" / f"{cid}.bed.gz", inputs, f"context_bed:{cid}")
+        bed = work / "contexts" / f"{cid}.{cfg['contig']}.bed"
+        with gzip.open(bed_gz, "rt") as src, bed.open("w") as out:
+            for line in src:
+                if line.split("\t", 1)[0] == cfg["contig"]:
+                    out.write(line)
+        contexts[cid] = read_regions(bed)
+    return contexts
+
+
 def prepare_query(cfg: dict, sub: dict, work: Path, inputs: list[dict]) -> tuple[Path | None, str]:
     d = work / "query" / sub["submission_id"]
     vcf = download(sub["url"], d / "query.vcf.gz")
@@ -267,6 +283,7 @@ def _pipeline(args, cfg, work, out, logs, inputs, started, t_start) -> int:
     rtg_exe = work / "tools" / f"rtg-tools-{runtime['rtg_version']}" / "rtg"
     ref, sdf = prepare_reference(cfg, work, inputs, rtg_exe)
     truths = {label: prepare_truth(cfg, label, work, inputs) for label in cfg["comparison"]["order"]}
+    contexts = prepare_contexts(cfg, work, inputs)
 
     submissions = []
     for sub in selected_submissions(cfg):
@@ -297,7 +314,9 @@ def _pipeline(args, cfg, work, out, logs, inputs, started, t_start) -> int:
             record["status"] = f"FAILED_COMPARISON: {exc}"
             submissions.append(record)
             continue
+        summary["contexts"] = context_flip_rates(rows, contexts)
         record["outputs_sha256"] = write_outputs(rows, summary, out / sid)
+        record["context_flip_rates"] = summary["contexts"]["rates"]
         events = out / sid / "events.tsv"
         with events.open("rb") as src, gzip.open(str(events) + ".gz", "wb", compresslevel=9) as dst:
             shutil.copyfileobj(src, dst)

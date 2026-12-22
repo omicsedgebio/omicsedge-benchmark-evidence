@@ -81,6 +81,13 @@ def validate_config(cfg: dict[str, Any]) -> None:
     for s in subs:
         if len(str(s.get("sha256", ""))) != 64:
             problems.append(f"{s.get('submission_id')}: sha256 missing or malformed")
+    beds = cfg.get("contexts", {}).get("beds", [])
+    ids = [b.get("context_id") for b in beds]
+    if "NON_DIFFICULT" not in ids or len(ids) != len(set(ids)):
+        problems.append("contexts must list unique context IDs including NON_DIFFICULT")
+    for b in beds:
+        if len(str(b.get("md5", ""))) != 32:
+            problems.append(f"context {b.get('context_id')}: md5 missing or malformed")
     sel = cfg.get("selection", {})
     if sel.get("performance_consulted") is not False:
         problems.append("selection.performance_consulted must be false")
