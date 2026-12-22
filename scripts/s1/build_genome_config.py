@@ -163,7 +163,9 @@ def build(rows: list[dict[str, str]], pilot: dict, results: list[dict[str, str]]
                           "challenge_results_snapshot": "data/s1/source/nist_challenge_results_files.tsv",
                           "retrieved": "2026-12-22"},
         "dry_run": {"contigs": [pilot["contig"]],
-                    "jobs": [{"sample": s, "submission_id": "K33QJ"} for s in SAMPLES]},
+                    # 0GOOR uses bare chromosome names: exercises deviation D2 on chr20.
+                    "jobs": [{"sample": s, "submission_id": "K33QJ"} for s in SAMPLES]
+                    + [{"sample": "HG002", "submission_id": "0GOOR"}]},
         "samples": samples,
         "follow_up_ml": follow_up_ml([s["submission_id"] for s in samples["HG002"]["submissions"]],
                                      pilot["selection"]["selected"]),

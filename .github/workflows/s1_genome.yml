@@ -49,6 +49,17 @@ jobs:
           python scripts/atlas/freeze_m0_protocol.py --check
       - name: Run offline tests
         run: python -m pytest -q
+      - name: Header survey of every query VCF (dry run only; headers only)
+        if: inputs.mode == 'dry-run'
+        run: python scripts/s1/header_survey.py --out results/s1/header_survey.json
+      - name: Upload header survey
+        if: always() && inputs.mode == 'dry-run'
+        uses: actions/upload-artifact@v4
+        with:
+          name: s1-header-survey-${{ github.run_id }}
+          path: results/s1/header_survey.json
+          if-no-files-found: warn
+          retention-days: 90
       - name: Plan job matrix
         id: plan
         env:
@@ -138,6 +149,8 @@ jobs:
           s = json.loads(p.read_text())
           print(f"# S1 {s['mode']}: {s['sample']} {s['submission_id']}\n")
           print(f"**{s['status']}**, {s['wall_seconds']} s. {s['statement']}\n")
+          if s.get("contigs_excluded"):
+              print(f"Excluded chromosomes: {s['contigs_excluded']}\n")
           for name, m in sorted(s.get("merged", {}).items()):
               q, t = m["shared_region_flip_rate"]["QUERY"], m["shared_region_flip_rate"]["TRUTH"]
               print(f"- {name}: QUERY {q['flips']}/{q['core_linked_events']}, TRUTH {t['flips']}/{t['core_linked_events']}")

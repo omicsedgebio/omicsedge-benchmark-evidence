@@ -34,9 +34,10 @@ def test_hg002_matches_pilot_pins_and_snapshot_has_all_files():
     assert len(rows) == 192 and all(len(r["sha256"]) == 64 for r in rows)
 
 
-def test_dry_run_plan_is_chr20_only_three_jobs():
+def test_dry_run_plan_is_chr20_only_four_jobs():
     jobs = gn.plan_jobs(CFG, "dry-run")
-    assert [j["sample"] for j in jobs] == ["HG002", "HG003", "HG004"]
+    assert [(j["sample"], j["submission_id"]) for j in jobs] == [
+        ("HG002", "K33QJ"), ("HG003", "K33QJ"), ("HG004", "K33QJ"), ("HG002", "0GOOR")]
     assert gn.job_contigs(CFG, "dry-run") == ["chr20"]
 
 
