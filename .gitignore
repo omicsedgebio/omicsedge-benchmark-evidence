@@ -18,6 +18,7 @@ htmlcov/
 # GitHub Actions artifact. Live expansion outputs must not persist locally.
 data/catalog/m1a/
 results/catalog/
+results/s1/
 
 # IDE / editors
 .vscode/
