@@ -35,6 +35,7 @@ import run_chr20_pilot as rp  # noqa: E402  (shared, tested pilot helpers)
 
 from evidence_atlas.s1 import TOOL_VERSION  # noqa: E402
 from evidence_atlas.s1.contexts import context_flip_rates  # noqa: E402
+from evidence_atlas.s1.contig_names import bare_to_chr_map  # noqa: E402
 from evidence_atlas.s1.engines import (  # noqa: E402
     ENGINE_IDENTITY_RULE,
     engine_flip_breakdown,
@@ -54,6 +55,7 @@ from evidence_atlas.s1.verdict_flip import (  # noqa: E402
 )
 
 STATUS_PASS = "S1_JOB_PASS"
+STATUS_EXCLUDED = "S1_JOB_EXCLUDED_ALL_CONTIGS"
 log = rp.log
 run = rp.run
 
@@ -76,7 +78,17 @@ def split_bed(src: Path, dest_dir: Path, contigs: list[str], gz: bool) -> dict[s
     return paths
 
 
-def fetch_query(sub: dict, work: Path, inputs: list[dict]) -> tuple[Path, str]:
+def read_header(vcf: Path) -> str:
+    header = []
+    with gzip.open(vcf, "rt", errors="replace") as handle:
+        for line in handle:
+            if not line.startswith("#"):
+                break
+            header.append(line)
+    return "".join(header)
+
+
+def fetch_query(sub: dict, work: Path, inputs: list[dict], contigs: list[str]) -> tuple[Path, str]:
     d = work / "query"
     vcf = rp.download(sub["url"], d / "query.vcf.gz")
     sidecar = rp.download(sub["sha256_sidecar_url"], d / "query.vcf.gz.sha256")
@@ -85,19 +97,24 @@ def fetch_query(sub: dict, work: Path, inputs: list[dict]) -> tuple[Path, str]:
     observed = rp.check_digest(vcf, sha256=sub["sha256"])
     inputs.append({"role": f"query_vcf:{sub['submission_id']}", "url": sub["url"],
                    "bytes": vcf.stat().st_size, **observed})
-    header = []
-    with gzip.open(vcf, "rt", errors="replace") as handle:
-        for line in handle:
-            if not line.startswith("#"):
-                break
-            header.append(line)
+    header = read_header(vcf)
+    mapping = bare_to_chr_map(header, contigs)
+    if mapping:  # deviation D2: bare GRCh38 names renamed; the length check still applies
+        mfile = d / "rename_chrs.txt"
+        mfile.write_text("".join(f"{k}\t{v}\n" for k, v in mapping.items()))
+        renamed = d / "query.renamed.vcf.gz"
+        run(["bcftools", "annotate", "--rename-chrs", mfile, "-Oz", "-o", renamed, vcf])
+        vcf.unlink()
+        vcf = renamed
+        header = read_header(vcf)
+        inputs[-1]["contig_names_renamed"] = sorted(mapping)
     ready = vcf
     if rp.subprocess.run(["bcftools", "index", "--tbi", "--force", vcf]).returncode != 0:
         ready = d / "query.sorted.vcf.gz"
         run(["bcftools", "sort", "-Oz", "-o", ready, vcf])
         run(["bcftools", "index", "--tbi", "--force", ready])
         vcf.unlink()
-    return ready, "".join(header)
+    return ready, header
 
 
 def slice_vcf(src: Path, contig: str, dest: Path) -> Path:
@@ -234,7 +251,7 @@ def _job(args, cfg, work, out, logs, inputs) -> dict:
         bed_gz = rp.fetch_pinned(spec, work / "contexts" / f"{cid}.bed.gz", inputs, f"context_bed:{cid}")
         ctx_beds[cid] = split_bed(bed_gz, work / "contexts" / cid, contigs, gz=True)
         bed_gz.unlink()
-    query_full, query_header = fetch_query(sub, work, inputs)
+    query_full, query_header = fetch_query(sub, work, inputs, contigs)
 
     q1_sink = RowSink(out / "q1_events.tsv.gz") if sample_cfg["comparison"] else None
     flip_sink = RowSink(out / "flips.tsv.gz", extra=("comparison",))
@@ -309,7 +326,8 @@ def main(argv: list[str] | None = None) -> int:
               else "Confirmatory output under the frozen S1 protocol."}
     try:
         record.update(_job(args, cfg, work, out, logs, inputs))
-        record["status"] = STATUS_PASS
+        # An eligible job compares at least one chromosome; otherwise it is an exclusion, shown as such.
+        record["status"] = STATUS_PASS if record["contigs_compared"] else STATUS_EXCLUDED
     except Exception as exc:  # recorded so a failed job still leaves evidence
         record["status"] = f"FAILED: {type(exc).__name__}: {exc}"
         record["traceback"] = traceback.format_exc()[-4000:]
@@ -317,7 +335,7 @@ def main(argv: list[str] | None = None) -> int:
     record["wall_seconds"] = round(time.monotonic() - t0, 1)
     (out / "job_summary.json").write_text(json.dumps(record, indent=2, sort_keys=True, default=str) + "\n")
     log(record["status"])
-    return 0 if record["status"] == STATUS_PASS else 1
+    return 0 if record["status"] in (STATUS_PASS, STATUS_EXCLUDED) else 1
 
 
 if __name__ == "__main__":

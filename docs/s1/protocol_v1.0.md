@@ -4,7 +4,7 @@
 
 **Programme:** OmicsEdge Evidence Atlas, Study S1
 **Author:** Priyansh Pathak (OmicsEdge). No AI co-authors.
-**Status:** **FROZEN 2026-12-22.** Approved by Priyansh Pathak.
+**Status:** **FROZEN 2026-12-22.** Approved by Priyansh Pathak. **Revision v1.0.1** (2026-12-22) adds deviations D1–D4 (§13), each made before any confirmatory result was seen.
 - The lock is `docs/s1/s1_protocol.lock`, verified with `python scripts/s1/freeze_s1_protocol.py --check`. The git tag is `s1-protocol-v1.0`.
 - After the freeze, every change is entered in the deviations log (§13).
 
@@ -88,7 +88,7 @@ All pins are in `config/s1/genome.json`. The code refuses a confirmatory run whi
 
 **Eligibility.** No callset is chosen or dropped because of its performance. Exclusions are mechanical only, and each is listed with its reason:
 - **Archive integrity:** ES3XW and J04SL have byte-identical HG002 VCFs. Their headers are identical and carry no provenance (run 51144917463), so both are excluded from HG002 (`EXCLUDED_ARCHIVE_INTEGRITY`). Both stay in HG003/HG004.
-- **Header, per chromosome:** the contig must be declared with its GRCh38 length. Otherwise that chromosome is excluded for that callset, with the reason code from `check_vcf_header`.
+- **Header, per chromosome:** the contig must be declared with its GRCh38 length. Otherwise that chromosome is excluded for that callset, with the reason code from `check_vcf_header`. Bare names (`1`, `2`, …) are first renamed to `chr…` (deviation D2).
 - **Digest:** any digest mismatch stops the job.
 
 **Resulting pools:** HG002 62, HG003 64, HG004 64.
@@ -240,6 +240,10 @@ All pins are in `config/s1/genome.json`. The code refuses a confirmatory run whi
 
 | Date | Section | Change | Reason | Before or after seeing confirmatory results? |
 |---|---|---|---|---|
+| 2026-12-22 | §4, §9 | **D1.** Downloads retry on every curl error (`--retry-all-errors`). | In run 51162981859, job HG002/CN36L failed when the NIST server closed an HTTP/2 stream (curl exit 92), which `--retry` does not retry. Mechanical. | Before. Only job status and log lines were read. |
+| 2026-12-22 | §4 | **D2.** If a query VCF header declares bare chromosome names (`1`…`22`, `X`, `Y`, `MT`) and no `chr` names, the VCF is renamed to `chr…` (`bcftools annotate --rename-chrs`) before the header check. The GRCh38 length check is unchanged. The rename is recorded per callset. | In run 51162981859, HG002/0GOOR had every chromosome excluded as `EXCLUDED_CONTIG_NAMING`. Naming is not a reference-build difference, and excluding on it would drop GRCh38 callsets for no scientific reason. It applies to every callset alike and is blind to performance. | Before. Only exclusion reason codes were read. |
+| 2026-12-22 | §8.2, §10 | **D3.** A job that compares no chromosome is reported as `S1_JOB_EXCLUDED_ALL_CONTIGS`, not as a pass, and its reasons are shown in the job summary. It does not count as a mechanical failure under §10. | Run 51162981859 reported such a job as a pass. Reporting only. | Before. |
+| 2026-12-22 | §7, §9 | **D4.** Run 51162981859 is cancelled and **none of its outputs are used or inspected**. All 190 jobs are re-run from the v1.0.1 commit, so every job uses the same code. | Consistency across jobs after D1–D3. | Before. No result files of that run were opened. |
 
 ## 14. Decisions (all made by Priyansh Pathak, 2026-12-22, before freeze)
 

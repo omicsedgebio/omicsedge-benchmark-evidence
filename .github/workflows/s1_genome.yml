@@ -138,6 +138,8 @@ jobs:
           s = json.loads(p.read_text())
           print(f"# S1 {s['mode']}: {s['sample']} {s['submission_id']}\n")
           print(f"**{s['status']}**, {s['wall_seconds']} s. {s['statement']}\n")
+          if s.get("contigs_excluded"):
+              print(f"Excluded chromosomes: {s['contigs_excluded']}\n")
           for name, m in sorted(s.get("merged", {}).items()):
               q, t = m["shared_region_flip_rate"]["QUERY"], m["shared_region_flip_rate"]["TRUTH"]
               print(f"- {name}: QUERY {q['flips']}/{q['core_linked_events']}, TRUTH {t['flips']}/{t['core_linked_events']}")

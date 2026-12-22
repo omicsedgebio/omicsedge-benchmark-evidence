@@ -54,9 +54,9 @@ def locked_paths(root: Path = REPO_ROOT) -> list[str]:
     return sorted(out)
 
 
-def render(root: Path, approved_by: str, date: str) -> str:
+def render(root: Path, approved_by: str, date: str, revision: str = "v1.0") -> str:
     lines = ["study=S1 benchmark verdict stability", "status=FROZEN_S1_PROTOCOL",
-             f"approved_by={approved_by}", f"approval_date={date}"]
+             f"revision={revision}", f"approved_by={approved_by}", f"approval_date={date}"]
     lines += [f"{rel}_sha256={sha256(root / rel)}" for rel in locked_paths(root)]
     return "\n".join(lines) + "\n"
 
@@ -90,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--write", action="store_true")
     parser.add_argument("--approved-by")
     parser.add_argument("--date")
+    parser.add_argument("--revision", default="v1.0", help="protocol revision, e.g. v1.0.1 after logged deviations")
     args = parser.parse_args(argv)
     if args.check:
         problems = check()
@@ -103,7 +104,7 @@ def main(argv: list[str] | None = None) -> int:
     if stage != "frozen":
         print(f"REFUSED: {GENOME_CONFIG} stage is {stage!r}, not 'frozen'.", file=sys.stderr)
         return 2
-    (REPO_ROOT / LOCK).write_text(render(REPO_ROOT, args.approved_by, args.date))
+    (REPO_ROOT / LOCK).write_text(render(REPO_ROOT, args.approved_by, args.date, args.revision))
     print(f"wrote {LOCK}")
     return 0
 

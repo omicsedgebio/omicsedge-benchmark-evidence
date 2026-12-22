@@ -83,7 +83,7 @@ def probe(argv: list[str], match: str = "", all_lines: bool = False) -> str:
 def download(url: str, dest: Path) -> Path:
     dest.parent.mkdir(parents=True, exist_ok=True)
     if not dest.exists():
-        run(["curl", "-sSfL", "--retry", "5", "--retry-delay", "10", "-o", dest, url])
+        run(["curl", "-sSfL", "--retry", "5", "--retry-delay", "10", "--retry-all-errors", "-o", dest, url])
     return dest
 
 
