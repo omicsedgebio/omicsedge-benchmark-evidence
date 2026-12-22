@@ -40,10 +40,13 @@ def test_dry_run_plan_is_chr20_only_three_jobs():
     assert gn.job_contigs(CFG, "dry-run") == ["chr20"]
 
 
-def test_confirmatory_excludes_chr20_and_is_refused_before_freeze():
+def test_confirmatory_excludes_chr20_and_needs_frozen_stage():
     assert "chr20" not in CFG["contigs"] and len(CFG["contigs"]) == 21
+    assert CFG["stage"] == "frozen" and len(gn.plan_jobs(CFG, "confirmatory")) == 190
+    cfg = copy.deepcopy(CFG)
+    cfg["stage"] = "pre-freeze"
     with pytest.raises(gn.GenomeConfigError, match="frozen"):
-        gn.plan_jobs(CFG, "confirmatory")
+        gn.plan_jobs(cfg, "confirmatory")
 
 
 def test_confirmatory_needs_every_pin():

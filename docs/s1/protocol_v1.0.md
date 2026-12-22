@@ -4,8 +4,8 @@
 
 **Programme:** OmicsEdge Evidence Atlas, Study S1
 **Author:** Priyansh Pathak (OmicsEdge). No AI co-authors.
-**Status:** **READY FOR FREEZE, NOT YET FROZEN.**
-- The freeze is the lock `docs/s1/s1_protocol.lock`, written by `scripts/s1/freeze_s1_protocol.py --write`, then tagged `s1-protocol-v1.0`. It needs the owner's approval.
+**Status:** **FROZEN 2026-12-22.** Approved by Priyansh Pathak.
+- The lock is `docs/s1/s1_protocol.lock`, verified with `python scripts/s1/freeze_s1_protocol.py --check`. The git tag is `s1-protocol-v1.0`.
 - After the freeze, every change is entered in the deviations log (§13).
 
 **Supersedes:** `docs/s1/protocol_draft_v0.1.md`, which is kept unchanged as the decision history. Where the two differ, this file governs.
@@ -272,6 +272,16 @@ All pins are in `config/s1/genome.json`. The code refuses a confirmatory run whi
   - engine ÷ truth 2.3–5.5×;
   - aardvark's own Q1 counts agreed with hap.py's.
 - Details: `docs/s1/chr20_pilot_results.md`.
+
+## Post-freeze code and documents
+
+- **Locked:** the files covered by the lock. Changing any of them is a deviation (§13).
+- **Written after the freeze, outside the locked paths:**
+  - the analysis code that computes §3 and §8 from the job outputs (`src/evidence_atlas/s1_analysis/`, `scripts/s1_analysis/`);
+  - the archive workflow that copies job outputs to release assets (`.github/workflows/archive_s1_confirmatory.yml`);
+  - results documents (`docs/s1/results/`).
+- **What that code may do:** implement the frozen definitions exactly. It may not change a unit, a denominator, a threshold, a seed or a sample.
+- **Publication:** all of it is published with the release, so the implementation can be checked against this protocol.
 
 ## Appendix: where things are
 
