@@ -55,11 +55,14 @@ jobs:
       - name: Run chr20 pilot
         run: |
           set -o pipefail
+          status=0
           python scripts/s1/run_chr20_pilot.py \
             --work-dir "$RUNNER_TEMP/s1work" \
-            --out-dir results/s1/chr20_pilot 2>&1 | tee "$RUNNER_TEMP/s1_pilot.log"
-          grep -Fx "S1_CHR20_PILOT_PASS" "$RUNNER_TEMP/s1_pilot.log"
+            --out-dir results/s1/chr20_pilot 2>&1 | tee "$RUNNER_TEMP/s1_pilot.log" || status=$?
+          mkdir -p results/s1/chr20_pilot/logs
           cp "$RUNNER_TEMP/s1_pilot.log" results/s1/chr20_pilot/logs/runner.log
+          test "$status" -eq 0
+          grep -Fx "S1_CHR20_PILOT_PASS" "$RUNNER_TEMP/s1_pilot.log"
 
       - name: Re-verify frozen artifacts
         if: always()
@@ -96,6 +99,9 @@ jobs:
               print("No pilot summary was written; see the logs.")
               raise SystemExit
           s = json.loads(p.read_text())
+          if s["status"] != "S1_CHR20_PILOT_PASS":
+              print(f"**{s['status']}**: `{s.get('error', '')}`")
+              raise SystemExit
           print(f"Total wall time: {s['wall_seconds']} s\n")
           print("| Submission | Status | hap.py v4.2.1 (s) | hap.py v5.0q (s) | Shared-region flip rate |")
           print("|---|---|---:|---:|---|")
