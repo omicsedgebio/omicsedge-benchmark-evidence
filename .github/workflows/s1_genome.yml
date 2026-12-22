@@ -49,6 +49,17 @@ jobs:
           python scripts/atlas/freeze_m0_protocol.py --check
       - name: Run offline tests
         run: python -m pytest -q
+      - name: Header survey of every query VCF (dry run only; headers only)
+        if: inputs.mode == 'dry-run'
+        run: python scripts/s1/header_survey.py --out results/s1/header_survey.json
+      - name: Upload header survey
+        if: always() && inputs.mode == 'dry-run'
+        uses: actions/upload-artifact@v4
+        with:
+          name: s1-header-survey-${{ github.run_id }}
+          path: results/s1/header_survey.json
+          if-no-files-found: warn
+          retention-days: 90
       - name: Plan job matrix
         id: plan
         env:
