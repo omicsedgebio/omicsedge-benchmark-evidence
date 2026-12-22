@@ -1,5 +1,7 @@
 # Pre-registration protocol: draft v0.1, NOT FROZEN
 
+> **Superseded by [`protocol_v1.0.md`](protocol_v1.0.md) (2026-12-22).** Kept unchanged below as the decision history.
+
 **Working title:** How stable are germline small-variant benchmark verdicts? An event-level audit across truth-set versions and comparison engines, with a calibrated model of verdict fragility.
 
 **Programme:** OmicsEdge Evidence Atlas: Study S1 (working name; your decision, see §14)
