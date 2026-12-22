@@ -684,6 +684,36 @@ M6  Automated release pipeline    not started
   (canonical run is manual GitHub Actions only; local tests are offline; no raw
   sequence processing, ML, evidence validation, release or deployment)
 
+## Study S1: benchmark verdict stability (in development)
+
+> **Status: IN DEVELOPMENT. Protocol not yet frozen. No confirmatory result exists.**
+
+S1 asks how often a variant call's benchmark verdict (TP / FP / FN) changes
+when the same callset is compared against two GIAB HG002 truth versions,
+v4.2.1 and the draft v5.0q, within the regions both benchmarks cover. It also
+asks where those changes concentrate across genomic contexts and how they
+compare with changes caused by the comparison engine.
+
+Current state:
+
+- **Tooling.** The verdict-flip tool
+  ([`docs/s1/verdict_flip.md`](docs/s1/verdict_flip.md)) is built and tested
+  offline.
+- **Comparison engines.** hap.py 0.3.15 with RTG vcfeval 3.12.1, and
+  aardvark v1.3.0. All three are pinned by digest.
+- **chr20 pilot.** The development pilot runs on GitHub-hosted runners only
+  ([`docs/s1/chr20_pilot.md`](docs/s1/chr20_pilot.md)), on 4 seeded
+  precisionFDA Truth Challenge V2 HG002 callsets. Its figures are
+  development checks of the pipeline, not study results
+  ([`docs/s1/chr20_pilot_results.md`](docs/s1/chr20_pilot_results.md)).
+- **Protocol.** The draft is at
+  [`docs/s1/protocol_draft_v0.1.md`](docs/s1/protocol_draft_v0.1.md). It will
+  be frozen and tagged before the genome-wide confirmatory run. Its decision
+  thresholds are set in the draft and are not changed in light of pilot
+  figures.
+- **Scope.** No change to Atlas v1.0.0 or the M0 protocol. No ranking of
+  callers or technologies. No clinical interpretation.
+
 ---
 
 # Repository architecture
@@ -698,6 +728,7 @@ omicsedge-benchmark-evidence/
 │   ├── phase1b/
 │   ├── phase2/
 │   ├── atlas/                  # expansion protocol (in development)
+│   ├── s1/                     # Study S1 verdict stability (in development)
 │   ├── roadmap.md
 │   └── public_progress_policy.md
 │
@@ -711,19 +742,21 @@ omicsedge-benchmark-evidence/
 │   └── atlas/0.1.0/            # expansion entity schemas
 │
 ├── config/
-│   └── atlas/                  # controlled vocabularies + policies
+│   ├── atlas/                  # controlled vocabularies + policies
+│   └── s1/                     # pinned S1 pilot inputs and engines
 │
 ├── releases/
 │   └── v1.0.0/                 # frozen artifact manifest + release record
 │
 ├── src/
 │   ├── benchmark_evidence/     # v1 (frozen)
-│   └── evidence_atlas/         # expansion protocol rules
+│   └── evidence_atlas/         # expansion protocol rules + s1/ study tools
 │
 ├── scripts/
 │   ├── phase1b/
 │   ├── phase2/
-│   └── atlas/
+│   ├── atlas/
+│   └── s1/                     # pilot runner, header + label checks
 │
 ├── sql/
 │   ├── event_evidence.sql
@@ -734,7 +767,8 @@ omicsedge-benchmark-evidence/
 ├── data/
 │   ├── manifests/
 │   ├── phase1b/
-│   └── phase2/
+│   ├── phase2/
+│   └── s1/                     # technology labels + source snapshot
 │
 ├── results/
 │   ├── phase1b/
