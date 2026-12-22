@@ -134,3 +134,19 @@ size-checked metadata-only artifact containing the pilot manifest, captured
 metadata responses, normalized catalog outputs, provenance metadata, summary
 JSON/TSV and unresolved-metadata TSV. FASTQ, BAM, CRAM and other sequencing
 payloads are forbidden from the artifact.
+
+## Archiving a pilot run
+
+Actions artifacts expire after 14 days, so a canonical pilot is archived with
+`.github/workflows/m1a_archive.yml`. It is manual-only, runs on `main`, takes
+the source run ID, and publishes a GitHub pre-release tagged
+`archive/m1a-pilot-<run id>`. That tag is deliberately not `v<version>`: an
+archive is not a registry release and is never marked latest. Before
+publishing, `scripts/atlas/m1a_archive_provenance.py` refuses the run unless
+it is a successful manual M1A run on `main`, the artifact belongs to that run
+and has not expired, the downloaded zip's sha256 equals GitHub's upload
+digest, and every file is JSON, JSONL or TSV. The release holds the exact
+artifact zip, `provenance.json` (run, attempt, commit, workflow blob SHA,
+artifact digest, per-file sha256) and `SHA256SUMS`. The workflow then
+downloads the assets again and checks them. An existing archive tag is never
+replaced.
