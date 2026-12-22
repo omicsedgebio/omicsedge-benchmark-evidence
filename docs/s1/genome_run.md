@@ -27,7 +27,16 @@ from the NIST mds2-2336 record, retrieved 2026-12-22).
   - runtime and tool versions;
   - per-chromosome and merged summaries, including contexts and attribution.
 - `q1_events.tsv.gz`: every Q1 event row (HG002).
+- `engine_events.tsv.gz`: every hap.py-vs-aardvark event row, with a `comparison` column. It is kept for the follow-up ML study (protocol §16).
 - `flips.tsv.gz`: flip rows of every comparison, with a `comparison` column.
+
+## Follow-up ML split (fixed before freeze)
+
+`config/s1/genome.json` → `follow_up_ml`:
+- **Chromosomes:** train chr1–10, validation chr11–16, test chr17, 18, 19, 21, 22.
+- **Held-out callsets:** 12 non-pilot HG002 callsets (seed 20261223).
+- **Checks:** the code verifies that the split partitions the confirmatory chromosomes exactly and that the held-out draw reproduces.
+- **What S1 may look at:** S1 shows only aggregate tables for validation/test chromosomes and held-out callsets, and draws its curation sample from train chromosomes only.
 
 ## Modes
 

@@ -2525,5 +2525,68 @@
         }
       }
     }
+  },
+  "follow_up_ml": {
+    "status": "Q3/H4 moved out of S1 to a separate follow-up study (decided 2026-12-22, before freeze).",
+    "split": {
+      "train": [
+        "chr1",
+        "chr2",
+        "chr3",
+        "chr4",
+        "chr5",
+        "chr6",
+        "chr7",
+        "chr8",
+        "chr9",
+        "chr10"
+      ],
+      "validation": [
+        "chr11",
+        "chr12",
+        "chr13",
+        "chr14",
+        "chr15",
+        "chr16"
+      ],
+      "test": [
+        "chr17",
+        "chr18",
+        "chr19",
+        "chr21",
+        "chr22"
+      ]
+    },
+    "held_out_submissions": {
+      "sample": "HG002",
+      "seed": 20261223,
+      "k": 12,
+      "pool_excludes_pilot": [
+        "32LOW",
+        "8H0ZB",
+        "K33QJ",
+        "Y8QR8"
+      ],
+      "draw": "sorted(random.Random(seed).sample(sorted(pool), k))",
+      "selected": [
+        "2OT9Q",
+        "4HL0B",
+        "60Z59",
+        "7RR8Z",
+        "LR1FD",
+        "MT57N",
+        "S7K7S",
+        "UYMUW",
+        "W91C1",
+        "WGQ43",
+        "YJN61",
+        "YUI27"
+      ]
+    },
+    "rules": [
+      "S1 reports only aggregate tables for validation/test chromosomes and held-out submissions.",
+      "S1 curation (Q4) samples flips from train chromosomes and non-held-out submissions only.",
+      "No one inspects per-event rows of test chromosomes or held-out submissions before the follow-up protocol is frozen."
+    ]
   }
 }

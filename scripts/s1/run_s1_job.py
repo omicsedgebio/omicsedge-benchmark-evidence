@@ -12,6 +12,8 @@ the intermediate files. Summaries are merged by adding counts
 
 - ``job_summary.json``: inputs, runtime, per-chromosome and merged summaries;
 - ``q1_events.tsv.gz``: every hap.py v4.2.1-vs-v5.0q event row (HG002 only);
+- ``engine_events.tsv.gz``: every hap.py-vs-aardvark event row, with a comparison
+  column (kept for the follow-up ML study's secondary label);
 - ``flips.tsv.gz``: the flip rows of every comparison, with a comparison column.
 """
 
@@ -140,7 +142,7 @@ def summarize_comparison(rows, summary, contexts, expanded=None) -> dict:
 
 
 def run_contig(cfg, sample_cfg, contig, length, tools, files, ctx_beds, query_full, query_header,
-               work, logs, sid, q1_sink, flip_sink) -> dict:
+               work, logs, sid, q1_sink, flip_sink, engine_sink) -> dict:
     verdict = check_vcf_header(query_header, contig, length)
     if not verdict.eligible:
         return {"status": verdict.reason}
@@ -178,6 +180,7 @@ def run_contig(cfg, sample_cfg, contig, length, tools, files, ctx_beds, query_fu
         hp, expanded = to_allele_level(happy_runs[label])
         rows, summ = compare_runs(hp, av_runs[label], regions[label], regions[label])
         comps[f"engine:{label}"] = summarize_comparison(rows, summ, contexts, expanded)
+        engine_sink.write(rows, comparison=f"engine:{label}")
         flip_sink.write((r for r in rows if r["status"] == FLIP), comparison=f"engine:{label}")
     comp = sample_cfg["comparison"]
     if comp is not None:
@@ -233,15 +236,17 @@ def _job(args, cfg, work, out, logs, inputs) -> dict:
 
     q1_sink = RowSink(out / "q1_events.tsv.gz") if sample_cfg["comparison"] else None
     flip_sink = RowSink(out / "flips.tsv.gz", extra=("comparison",))
+    engine_sink = RowSink(out / "engine_events.tsv.gz", extra=("comparison",))
     per_contig = {}
     try:
         for contig in contigs:
             log(f"{args.sample}/{args.submission}: {contig}")
             per_contig[contig] = run_contig(cfg, sample_cfg, contig, lengths[contig], tools, files, ctx_beds,
                                             query_full, query_header, work, logs, args.submission,
-                                            q1_sink or _NullSink(), flip_sink)
+                                            q1_sink or _NullSink(), flip_sink, engine_sink)
     finally:
         flip_sink.close()
+        engine_sink.close()
         if q1_sink:
             q1_sink.close()
 
@@ -252,7 +257,8 @@ def _job(args, cfg, work, out, logs, inputs) -> dict:
     return {"runtime": runtime, "per_contig": per_contig, "merged": merged,
             "contigs_compared": [k for k, c in per_contig.items() if c["status"] == "COMPARED"],
             "contigs_excluded": {k: c["status"] for k, c in per_contig.items() if c["status"] != "COMPARED"},
-            "rows_written": {"q1_events": q1_sink.n if q1_sink else 0, "flips": flip_sink.n}}
+            "rows_written": {"q1_events": q1_sink.n if q1_sink else 0, "flips": flip_sink.n,
+                             "engine_events": engine_sink.n}}
 
 
 class _NullSink:
