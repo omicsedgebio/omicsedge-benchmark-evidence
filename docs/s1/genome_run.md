@@ -50,3 +50,21 @@ from the NIST mds2-2336 record, retrieved 2026-12-22).
 - the comparator lock.
 
 After `--write`, the lock is committed and tagged `s1-protocol-v1.0`.
+
+## Dry run (run 51154847093, 2026-12-22, chr20 only, development)
+
+- **Status:** all 3 jobs passed (K33QJ for HG002, HG003 and HG004).
+- **Wall time:** HG002 151 s, HG003 65 s, HG004 74 s, setup included.
+- **Matches the pilot:** HG002 K33QJ reproduces the chr20 pilot (runs 51144917463 / 51150869808) exactly:
+
+  | Comparison | Flips / events |
+  |---|---|
+  | `truth:happy` | 11 / 81,959 |
+  | `truth:aardvark` | 13 / 82,204 |
+  | `engine:v4.2.1` | 61 / 82,509 |
+  | `engine:v5.0q` | 284 / 93,209 |
+
+  The genome-wide runner therefore gives the same results as the pilot code.
+- **Pins:** the HG003/HG004 v4.2.1 truth files observed in this run are now pinned by sha256 in `build_genome_config.py`. GIAB publishes no checksums for them.
+- **Challenge results:** the Truth Challenge V2 `extended.csv` results for every job submission and sample (192 files, NIST sha256) are pinned for the §8.1 reproduction gate (`data/s1/source/nist_challenge_results_files.tsv`).
+- **Pin status:** every input to the confirmatory run is now pinned. `unpinned_inputs()` is empty.
