@@ -41,6 +41,7 @@ from evidence_atlas.s1.engines import (  # noqa: E402
     read_aardvark,
     to_allele_level,
 )
+from evidence_atlas.s1.gate import happy_counts  # noqa: E402
 from evidence_atlas.s1.genome import job_contigs, validate_genome_config  # noqa: E402
 from evidence_atlas.s1.merge import merge_summaries  # noqa: E402
 from evidence_atlas.s1.pilot import check_vcf_header, parse_sidecar  # noqa: E402
@@ -168,6 +169,7 @@ def run_contig(cfg, sample_cfg, contig, length, tools, files, ctx_beds, query_fu
                                           tools["rtg_version"], logs)
         summary_csv = Path(str(prefix) + ".summary.csv")
         record["happy"][label]["totals"] = rp.happy_totals(summary_csv) if summary_csv.exists() else None
+        record["happy"][label]["counts"] = happy_counts(summary_csv) if summary_csv.exists() else None
         happy_runs[label] = read_happy_vcf(Path(str(prefix) + ".vcf.gz"), f"happy:{label}", cfg["assembly"])
         od = cdir / "aardvark" / label
         record["aardvark"][label] = rp.aardvark(tools["aardvark_exe"], cfg["engines"]["aardvark"], tvcf, query,
@@ -254,7 +256,11 @@ def _job(args, cfg, work, out, logs, inputs) -> dict:
     names = sorted({k for c in compared for k in c["comparisons"]})
     merged = {k: merge_summaries([c["comparisons"][k] for c in compared if k in c["comparisons"]])
               for k in names}
-    return {"runtime": runtime, "per_contig": per_contig, "merged": merged,
+    happy_merged = {}
+    for label in sample_cfg["truths"]:
+        parts = [c["happy"][label]["counts"] for c in compared if c["happy"][label].get("counts")]
+        happy_merged[label] = merge_summaries(parts) if parts else None
+    return {"runtime": runtime, "per_contig": per_contig, "merged": merged, "happy_counts": happy_merged,
             "contigs_compared": [k for k, c in per_contig.items() if c["status"] == "COMPARED"],
             "contigs_excluded": {k: c["status"] for k, c in per_contig.items() if c["status"] != "COMPARED"},
             "rows_written": {"q1_events": q1_sink.n if q1_sink else 0, "flips": flip_sink.n,

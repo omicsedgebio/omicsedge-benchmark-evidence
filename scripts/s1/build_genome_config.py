@@ -35,6 +35,8 @@ GIAB = "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/Ashkena
 PARENT_DIRS = {"HG003": "HG003_NA24149_father", "HG004": "HG004_NA24143_mother"}
 HG002_EXCLUDED = {"ES3XW": "EXCLUDED_ARCHIVE_INTEGRITY", "J04SL": "EXCLUDED_ARCHIVE_INTEGRITY"}
 CONTIGS = [f"chr{i}" for i in range(1, 23) if i != 20]
+# Set to "frozen" only in the owner-approved freeze commit (protocol v1.0, header).
+STAGE = "pre-freeze"
 # Follow-up ML study split (protocol draft section 8.3, fixed in the S1 freeze).
 ML_SPLIT = {
     "train": [f"chr{i}" for i in range(1, 11)],
@@ -146,7 +148,7 @@ def build(rows: list[dict[str, str]], pilot: dict, results: list[dict[str, str]]
     return {
         "config_version": "0.1.0",
         "study": "S1 benchmark verdict stability",
-        "stage": "pre-freeze",
+        "stage": STAGE,
         "statement": "Genome-wide S1 config. chr20 is the development chromosome and is excluded from "
                      "every confirmatory output. No non-chr20 output may be produced before the "
                      "protocol freeze (protocol section 7).",

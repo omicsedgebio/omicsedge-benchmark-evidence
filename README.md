@@ -712,9 +712,9 @@ Current state:
   code until the protocol is frozen and every input is pinned
   (`python scripts/s1/freeze_s1_protocol.py --check`). Only the chr20 dry run is allowed
   before then.
-- **Protocol.** The draft is at
-  [`docs/s1/protocol_draft_v0.1.md`](docs/s1/protocol_draft_v0.1.md). It will
-  be frozen and tagged before the genome-wide confirmatory run. Its decision
+- **Protocol.** Version 1.0 is at
+  [`docs/s1/protocol_v1.0.md`](docs/s1/protocol_v1.0.md), with the earlier draft kept as
+  history. It will be frozen and tagged before the genome-wide confirmatory run. Its decision
   thresholds are set in the draft and are not changed in light of pilot
   figures.
 - **ML is not part of S1.** Predicting which verdicts are fragile is planned as a separate
