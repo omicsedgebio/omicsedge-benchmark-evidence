@@ -1,0 +1,100 @@
+name: S1 confirmatory archive
+
+# Copies every job artifact of one finished confirmatory S1 genome-wide run
+# into a GitHub pre-release, so the outputs outlive the 90-day artifact
+# retention: the artifact zips exactly as GitHub stored them (digest
+# checked), a provenance record and SHA256SUMS.
+# Tag archive/s1-confirmatory-<run id>; this is a pipeline archive, not an
+# Evidence Atlas release. Existing archives are never replaced. Manual only.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "ID of the finished confirmatory s1_genome.yml run"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  archive:
+    name: Archive S1 confirmatory artifacts
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the source run and list its artifacts
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "source_run_id must be numeric"; exit 1; }
+          mkdir -p work
+          gh api "repos/$REPO/actions/runs/$SOURCE_RUN_ID" > work/run.json
+          jq -e '.status == "completed" and .path == ".github/workflows/s1_genome.yml"' work/run.json >/dev/null \
+            || { echo "source run is not a completed s1_genome.yml run"; exit 1; }
+          gh api --paginate "repos/$REPO/actions/runs/$SOURCE_RUN_ID/artifacts?per_page=100" \
+            --jq '.artifacts[] | select(.name | startswith("s1-genome-confirmatory-")) | select(.expired | not)' \
+            | jq -s 'group_by(.name) | map(max_by(.created_at))' > work/artifacts.json
+          n=$(jq length work/artifacts.json)
+          echo "artifacts to archive: $n"
+          test "$n" -gt 0
+          echo "HEAD_SHA=$(jq -r .head_sha work/run.json)" >> "$GITHUB_ENV"
+          echo "TAG=archive/s1-confirmatory-$SOURCE_RUN_ID" >> "$GITHUB_ENV"
+      - name: Refuse to overwrite an existing archive
+        run: |
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "$TAG already exists; archives are never replaced"; exit 1
+          fi
+      - name: Create the pre-release
+        run: |
+          {
+            echo "Archive of the S1 confirmatory genome-wide run $SOURCE_RUN_ID (commit $HEAD_SHA)."
+            echo
+            echo "Pipeline archive, not an Evidence Atlas release. One zip per job, exactly as GitHub stored the artifact; job summaries, event-row TSVs and logs. Comparator-relative observations, not biological truth or a caller ranking."
+            echo
+            echo "Protocol: docs/s1/protocol_v1.0.md (lock revision in docs/s1/s1_protocol.lock at that commit)."
+          } > work/notes.md
+          gh release create "$TAG" --repo "$REPO" --target "$HEAD_SHA" --prerelease --latest=false \
+            --title "S1 confirmatory archive, run $SOURCE_RUN_ID" --notes-file work/notes.md
+      - name: Upload each artifact (one at a time, digest checked)
+        run: |
+          set -euo pipefail
+          : > work/SHA256SUMS
+          jq -r '.[] | "\(.id)\t\(.name)\t\(.digest // "")"' work/artifacts.json | while IFS=$'\t' read -r id name digest; do
+            zip="work/$name.zip"
+            gh api "repos/$REPO/actions/artifacts/$id/zip" > "$zip"
+            sum=$(sha256sum "$zip" | cut -d' ' -f1)
+            if [ -n "$digest" ] && [ "${digest#sha256:}" != "$sum" ]; then
+              echo "digest mismatch for $name"; exit 1
+            fi
+            gh release upload "$TAG" "$zip" --repo "$REPO"
+            echo "$sum  $name.zip" >> work/SHA256SUMS
+            rm -f "$zip"
+          done
+      - name: Upload provenance and checksums
+        run: |
+          set -euo pipefail
+          jq -n --slurpfile run work/run.json --slurpfile arts work/artifacts.json \
+            --arg archive_run "$GITHUB_RUN_ID" --arg tag "$TAG" \
+            '{tag: $tag, archive_run_id: $archive_run,
+              source_run: {id: $run[0].id, head_sha: $run[0].head_sha, path: $run[0].path,
+                           conclusion: $run[0].conclusion, created_at: $run[0].created_at,
+                           run_attempt: $run[0].run_attempt},
+              artifacts: [$arts[0][] | {id, name, size_in_bytes, digest, created_at}]}' > work/provenance.json
+          sha256sum work/provenance.json | sed 's#work/##' >> work/SHA256SUMS
+          gh release upload "$TAG" work/provenance.json work/SHA256SUMS --repo "$REPO"
+          echo "S1_ARCHIVE_UPLOADED $TAG $(jq length work/artifacts.json) artifacts"
+      - name: Verify the published asset list
+        run: |
+          set -euo pipefail
+          gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' | sort > work/published.txt
+          awk '{print $2}' work/SHA256SUMS | sort > work/expected.txt
+          diff work/expected.txt <(grep -v '^SHA256SUMS$' work/published.txt)
+          echo "S1_ARCHIVE_VERIFIED $TAG"
