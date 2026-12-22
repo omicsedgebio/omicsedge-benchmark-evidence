@@ -543,5 +543,41 @@
     "url": "https://data.nist.gov/rmm/records/mds2-2336",
     "retrieved": "2026-12-22",
     "licence": "CC0 (mds2-2336 README)"
+  },
+  "contexts": {
+    "pin_source": "data/phase2/context_beds.tsv (Atlas v1, GIAB v3.6 GRCh38, official md5)",
+    "membership_rule": "overlap for each context; H1 NON_DIFFICULT requires full containment in notinalldifficultregions",
+    "beds": [
+      {
+        "context_id": "NON_DIFFICULT",
+        "catalog_name": "notinalldifficultregions",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/genome-stratifications/v3.6/GRCh38@all/Union/GRCh38_notinalldifficultregions.bed.gz",
+        "md5": "562ebfd3b3994ae50c3d162d96c66e94"
+      },
+      {
+        "context_id": "HOMOPOLYMER",
+        "catalog_name": "AllHomopolymers_ge7bp_imperfectge11bp_slop5",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/genome-stratifications/v3.6/GRCh38@all/LowComplexity/GRCh38_AllHomopolymers_ge7bp_imperfectge11bp_slop5.bed.gz",
+        "md5": "e4ff8193cf3a1f87b3f75b11d1bfc6d7"
+      },
+      {
+        "context_id": "TANDEM_REPEAT",
+        "catalog_name": "AllTandemRepeats",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/genome-stratifications/v3.6/GRCh38@all/LowComplexity/GRCh38_AllTandemRepeats.bed.gz",
+        "md5": "d27d2b4e43e46a724da4934333cf0367"
+      },
+      {
+        "context_id": "LOW_MAPPABILITY",
+        "catalog_name": "lowmappabilityall",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/genome-stratifications/v3.6/GRCh38@all/Mappability/GRCh38_lowmappabilityall.bed.gz",
+        "md5": "8a78766bb99abf1d25a5b307d49a0324"
+      },
+      {
+        "context_id": "SEGMENTAL_DUPLICATION",
+        "catalog_name": "segdups",
+        "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/genome-stratifications/v3.6/GRCh38@all/SegmentalDuplications/GRCh38_segdups.bed.gz",
+        "md5": "72ec3f7db18ef9318c64b1df271703fe"
+      }
+    ]
   }
 }

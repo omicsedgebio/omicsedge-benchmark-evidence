@@ -155,3 +155,27 @@ def test_happy_totals_reads_hap_py_summary_csv(tmp_path):
                         + "SNP,ALL,100,99,1,105,4,2,0,0,0.99,0.96\n"
                         + "SNP,PASS,100,98,2,104,3,2,0,0,0.98,0.97\n")
     assert mod.happy_totals(csv_path) == {"TRUTH:TP": 107, "TRUTH:FN": 3, "QUERY:FP": 5}
+
+
+def test_contexts_match_atlas_v1_pins_exactly():
+    import csv
+
+    with (ROOT / "data" / "phase2" / "context_beds.tsv").open(newline="") as handle:
+        v1 = [(r["context_id"], r["catalog_name"], r["url"], r["official_md5"])
+              for r in csv.DictReader(handle, delimiter="\t")]
+    s1 = [(b["context_id"], b["catalog_name"], b["url"], b["md5"]) for b in _cfg()["contexts"]["beds"]]
+    assert s1 == v1 and len(s1) == 5
+
+
+@pytest.mark.parametrize(
+    "mutate, needle",
+    [
+        (lambda c: c["contexts"]["beds"].pop(0), "NON_DIFFICULT"),
+        (lambda c: c["contexts"]["beds"][1].update(md5="x"), "md5"),
+    ],
+)
+def test_bad_contexts_are_rejected(mutate, needle):
+    cfg = copy.deepcopy(_cfg())
+    mutate(cfg)
+    with pytest.raises(pilot.PilotConfigError, match=needle):
+        pilot.validate_config(cfg)
