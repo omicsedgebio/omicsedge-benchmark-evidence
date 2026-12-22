@@ -64,11 +64,16 @@ def run(argv: list[str], **kw) -> subprocess.CompletedProcess:
     return subprocess.run([str(a) for a in argv], check=True, text=True, **kw)
 
 
-def probe(argv: list[str]) -> str:
-    """First line of a tool's version output. Tools may print non-UTF-8 bytes."""
+def probe(argv: list[str], match: str = "") -> str:
+    """A tool's version line (first line, or the first containing `match`).
+
+    Tools may print non-UTF-8 bytes, and hap.py prints a banner line first.
+    """
     cp = subprocess.run([str(a) for a in argv], capture_output=True)
-    text = (cp.stdout or cp.stderr).decode("utf-8", errors="replace").strip()
-    return text.splitlines()[0] if text else ""
+    text = (cp.stdout + cp.stderr).decode("utf-8", errors="replace").strip()
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    hits = [line for line in lines if match in line] if match else lines
+    return (hits or lines or [""])[0]
 
 
 def download(url: str, dest: Path) -> Path:
@@ -104,7 +109,7 @@ def setup_comparator(work: Path) -> tuple[list[str], dict]:
             "--volume", f"{rtg_dir.resolve()}:/opt/rtg-tools-{rtg['version']}:ro", image]
     runtime = {
         "hap_py_image": image,
-        "hap_py_version_probe": probe(base + ["hap.py", "--version"]),
+        "hap_py_version_probe": probe(base + ["hap.py", "--version"], match="0.3"),
         "rtg_version": rtg["version"],
         "rtg_archive_sha256": rtg["linux_x64_archive_sha256"],
         "comparator_lock_sha256": file_digest(LOCK_PATH, "sha256"),
@@ -280,6 +285,12 @@ def _pipeline(args, cfg, work, out, logs, inputs, started, t_start) -> int:
         record["status"] = "COMPARED"
         record["event_rows"] = len(rows)
         record["shared_region_flip_rate"] = summary["shared_region_flip_rate"]
+        shared_unresolved: dict[str, int] = {}
+        for e in summary["unresolved_reasons"]:
+            if e["region_class"] == "SHARED":
+                k = f"{e['side']}:{e['run']}:{e['reason']}"
+                shared_unresolved[k] = shared_unresolved.get(k, 0) + e["n"]
+        record["shared_region_unresolved"] = dict(sorted(shared_unresolved.items()))
         submissions.append(record)
         shutil.rmtree(work / "happy" / sid, ignore_errors=True)
 

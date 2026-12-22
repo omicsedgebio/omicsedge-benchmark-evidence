@@ -221,3 +221,32 @@ def test_cli_end_to_end(scenario):
     assert report["shared_region_flip_rate"]["QUERY"]["flips"] == 2
     header = (out / "events.tsv").read_text(encoding="utf-8").splitlines()[0].split("\t")
     assert tuple(header) == vf.OUTPUT_COLUMNS
+
+
+@pytest.mark.parametrize(
+    "ref, alts, gt, reason",
+    [
+        ("A", ["C"], "0/0", vf.GT_NO_ALT),
+        ("A", ["C"], "./.", vf.GT_NO_ALT),
+        ("A", ["C", "G"], "1/2", vf.GT_MULTI_ALT),
+        ("A", ["C"], "0/2", vf.GT_BAD_INDEX),
+        ("A", ["*"], "0/1", vf.SPANNING_ALT),
+        ("A", ["<DEL>"], "0/1", vf.SYMBOLIC_ALT),
+        ("A", ["C[chr2:5["], "0/1", vf.SYMBOLIC_ALT),
+        ("R", ["C"], "0/1", vf.NON_ACGTN),
+    ],
+)
+def test_unkeyed_reason(ref, alts, gt, reason):
+    assert vf._side_allele_key("GRCh38", "chr1", 10, ref, alts, gt) is None
+    assert vf._unkeyed_reason(ref, alts, gt) == reason
+
+
+def test_unresolved_rows_carry_reason_and_summary_counts_them(scenario):
+    rows, summary, *_ = scenario
+    unresolved = [r for r in rows if r["link_state"] == "UNRESOLVED"]
+    assert unresolved and all(r["unresolved_reason"] == vf.GT_MULTI_ALT for r in unresolved)
+    assert all(r["unresolved_reason"] == "" for r in rows if r["link_state"] != "UNRESOLVED")
+    total = sum(e["n"] for e in summary["unresolved_reasons"])
+    assert total == len(unresolved)
+    assert {e["run"] for e in summary["unresolved_reasons"]} == {"A", "B"}
+    assert summary["tool_version"] == "s1-verdict-flip/0.2.0"
