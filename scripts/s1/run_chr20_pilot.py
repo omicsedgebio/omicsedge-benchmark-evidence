@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""S1 chr20 development pilot: hap.py against two truth versions, then verdict flips.
+
+Runs only on a GitHub-hosted runner (it downloads ~1.5 GB of public genomic
+files). For each selected Truth Challenge V2 HG002 submission it:
+
+1. downloads the VCF and checks it against the NIST record and sidecar sha256;
+2. checks the header declares chr20 with the GRCh38 length (else EXCLUDED);
+3. runs pinned hap.py 0.3.15 + RTG vcfeval 3.12.1 (Atlas v1 comparator lock)
+   on chr20 against GIAB v4.2.1 and v5.0q;
+4. compares the two annotated VCFs event by event with the S1 verdict-flip
+   tool and records wall time and output size.
+
+Outputs are development-only (protocol draft v0.1 section 7).
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import time
+import urllib.request
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+from evidence_atlas.s1 import TOOL_VERSION
+from evidence_atlas.s1.pilot import (
+    PilotConfigError,
+    check_digest,
+    check_vcf_header,
+    file_digest,
+    load_config,
+    parse_sidecar,
+    selected_submissions,
+)
+from evidence_atlas.s1.verdict_flip import (
+    VerdictFlipError,
+    compare_runs,
+    read_happy_vcf,
+    read_regions,
+    write_outputs,
+)
+
+STATUS_PASS = "S1_CHR20_PILOT_PASS"
+LOCK_PATH = Path("environment/comparator-lock.yaml")
+
+
+def now() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def log(msg: str) -> None:
+    print(f"[{now()}] {msg}", flush=True)
+
+
+def run(argv: list[str], **kw) -> subprocess.CompletedProcess:
+    log("$ " + " ".join(str(a) for a in argv))
+    return subprocess.run([str(a) for a in argv], check=True, text=True, **kw)
+
+
+def download(url: str, dest: Path) -> Path:
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    if not dest.exists():
+        run(["curl", "-sSfL", "--retry", "5", "--retry-delay", "10", "-o", dest, url])
+    return dest
+
+
+def read_lock() -> dict:
+    import yaml  # installed by the workflow; not needed by the offline tests
+
+    return yaml.safe_load(LOCK_PATH.read_text())
+
+
+def setup_comparator(work: Path) -> tuple[list[str], dict]:
+    lock = read_lock()
+    image = lock["hap_py"]["container"]["reference"]
+    if not image.endswith("@" + lock["hap_py"]["container"]["manifest_digest"]):
+        raise PilotConfigError("hap.py image reference is not digest-pinned")
+    rtg = lock["rtg_tools"]
+    rtg_zip = download(rtg["linux_x64_archive_url"], work / "tools" / "rtg.zip")
+    check_digest(rtg_zip, sha256=rtg["linux_x64_archive_sha256"])
+    rtg_root = work / "tools"
+    if not (rtg_root / f"rtg-tools-{rtg['version']}").exists():
+        zipfile.ZipFile(rtg_zip).extractall(rtg_root)
+    rtg_dir = rtg_root / f"rtg-tools-{rtg['version']}"
+    for exe in (rtg_dir / "rtg", *rtg_dir.glob("jre/bin/*")):
+        exe.chmod(0o755)
+    run(["docker", "pull", image])
+    mount = str(work.resolve())
+    base = ["docker", "run", "--rm", "--volume", f"{mount}:{mount}",
+            "--volume", f"{rtg_dir.resolve()}:/opt/rtg-tools-{rtg['version']}:ro", image]
+    version = subprocess.run(base + ["hap.py", "--version"], text=True, capture_output=True)
+    runtime = {
+        "hap_py_image": image,
+        "hap_py_version_probe": ((version.stdout + version.stderr).strip().splitlines() or [""])[-1],
+        "rtg_version": rtg["version"],
+        "rtg_archive_sha256": rtg["linux_x64_archive_sha256"],
+        "comparator_lock_sha256": file_digest(LOCK_PATH, "sha256"),
+        "bcftools": subprocess.run(["bcftools", "--version"], text=True, capture_output=True).stdout.splitlines()[0],
+        "samtools": subprocess.run(["samtools", "--version"], text=True, capture_output=True).stdout.splitlines()[0],
+        "python": platform.python_version(),
+        "verdict_flip_tool": TOOL_VERSION,
+    }
+    return base, runtime
+
+
+def fetch_pinned(spec: dict, dest: Path, inputs: list[dict], role: str) -> Path:
+    path = download(spec["url"], dest)
+    observed = check_digest(path, md5=spec.get("md5"), sha256=spec.get("sha256"))
+    inputs.append({"role": role, "url": spec["url"], "bytes": path.stat().st_size,
+                   "pinned_md5": spec.get("md5"), **observed})
+    return path
+
+
+def prepare_reference(cfg: dict, work: Path, inputs: list[dict], rtg: Path) -> tuple[Path, Path]:
+    ref = cfg["reference"]
+    fa = fetch_pinned(ref["fasta"], work / "ref" / "GRCh38_no_alt.fasta.gz", inputs, "reference_fasta")
+    fetch_pinned(ref["fai"], Path(str(fa) + ".fai"), inputs, "reference_fai")
+    fetch_pinned(ref["gzi"], Path(str(fa) + ".gzi"), inputs, "reference_gzi")
+    sub = work / "ref" / f"{cfg['contig']}.fa"
+    with sub.open("w") as out:
+        run(["samtools", "faidx", fa, cfg["contig"]], stdout=out)
+    run(["samtools", "faidx", sub])
+    length = int(Path(str(sub) + ".fai").read_text().split("\t")[1])
+    if length != cfg["contig_length"]:
+        raise PilotConfigError(f"reference {cfg['contig']} length {length} != {cfg['contig_length']}")
+    sdf = work / "ref" / f"{cfg['contig']}.sdf"
+    if not sdf.exists():
+        run([rtg, "format", "-o", sdf, sub])
+    fa.unlink()
+    return sub, sdf
+
+
+def prepare_truth(cfg: dict, label: str, work: Path, inputs: list[dict]) -> tuple[Path, Path]:
+    spec = cfg["truths"][label]
+    d = work / "truth" / label
+    vcf = fetch_pinned(spec["vcf"], d / "truth.vcf.gz", inputs, f"truth_vcf:{label}")
+    fetch_pinned(spec["tbi"], d / "truth.vcf.gz.tbi", inputs, f"truth_tbi:{label}")
+    bed = fetch_pinned(spec["bed"], d / "truth.bed", inputs, f"truth_bed:{label}")
+    contig = cfg["contig"]
+    sliced = d / f"truth.{contig}.vcf.gz"
+    run(["bcftools", "view", "-r", contig, "-Oz", "-o", sliced, vcf])
+    run(["bcftools", "index", "--tbi", "--force", sliced])
+    bed_c = d / f"truth.{contig}.bed"
+    with bed.open() as src, bed_c.open("w") as out:
+        for line in src:
+            if line.split("\t", 1)[0] == contig:
+                out.write(line)
+    return sliced, bed_c
+
+
+def prepare_query(cfg: dict, sub: dict, work: Path, inputs: list[dict]) -> tuple[Path | None, str]:
+    d = work / "query" / sub["submission_id"]
+    vcf = download(sub["url"], d / "query.vcf.gz")
+    sidecar = download(sub["sha256_sidecar_url"], d / "query.vcf.gz.sha256")
+    sidecar_sha = parse_sidecar(sidecar.read_text())
+    if sidecar_sha != sub["sha256"]:
+        raise PilotConfigError(f"{sub['submission_id']}: sidecar sha256 differs from the NIST record")
+    observed = check_digest(vcf, sha256=sub["sha256"])
+    inputs.append({"role": f"query_vcf:{sub['submission_id']}", "url": sub["url"],
+                   "bytes": vcf.stat().st_size, **observed})
+    with gzip.open(vcf, "rt", errors="replace") as handle:
+        header = []
+        for line in handle:
+            if not line.startswith("#"):
+                break
+            header.append(line)
+    verdict = check_vcf_header("".join(header), cfg["contig"], cfg["contig_length"])
+    if not verdict.eligible:
+        return None, verdict.reason
+    ready = vcf
+    if subprocess.run(["bcftools", "index", "--tbi", "--force", vcf]).returncode != 0:
+        ready = d / "query.sorted.vcf.gz"
+        run(["bcftools", "sort", "-Oz", "-o", ready, vcf])
+        run(["bcftools", "index", "--tbi", "--force", ready])
+    sliced = d / f"query.{cfg['contig']}.vcf.gz"
+    run(["bcftools", "view", "-r", cfg["contig"], "-Oz", "-o", sliced, ready])
+    run(["bcftools", "index", "--tbi", "--force", sliced])
+    vcf.unlink()
+    return sliced, "ELIGIBLE"
+
+
+def happy(base: list[str], truth: Path, query: Path, bed: Path, ref: Path, sdf: Path,
+          prefix: Path, rtg_version: str, logs: Path) -> dict:
+    prefix.parent.mkdir(parents=True, exist_ok=True)
+    argv = base + ["hap.py", truth.resolve(), query.resolve(), "-f", bed.resolve(), "-r", ref.resolve(),
+                   "-o", prefix.resolve(), "-V", "--engine=vcfeval",
+                   f"--engine-vcfeval-path=/opt/rtg-tools-{rtg_version}/rtg",
+                   "--engine-vcfeval-template", sdf.resolve(), "--threads=2"]
+    t0 = time.monotonic()
+    with (logs / f"{prefix.name}.stdout.log").open("w") as out, (logs / f"{prefix.name}.stderr.log").open("w") as err:
+        run(argv, stdout=out, stderr=err)
+    return {"argv": [str(a) for a in argv], "wall_seconds": round(time.monotonic() - t0, 1)}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--config", type=Path, default=Path("config/s1/chr20_pilot.json"))
+    parser.add_argument("--work-dir", type=Path, required=True)
+    parser.add_argument("--out-dir", type=Path, required=True)
+    args = parser.parse_args(argv)
+
+    if os.environ.get("GITHUB_ACTIONS") != "true" or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted":
+        print("REFUSED: the S1 pilot downloads genomic data and runs only on a GitHub-hosted runner.", file=sys.stderr)
+        return 2
+
+    cfg = load_config(args.config)
+    work, out = args.work_dir, args.out_dir
+    logs = out / "logs"
+    logs.mkdir(parents=True, exist_ok=True)
+    inputs: list[dict] = []
+    started = now()
+    t_start = time.monotonic()
+
+    base, runtime = setup_comparator(work)
+    rtg_exe = work / "tools" / f"rtg-tools-{runtime['rtg_version']}" / "rtg"
+    ref, sdf = prepare_reference(cfg, work, inputs, rtg_exe)
+    truths = {label: prepare_truth(cfg, label, work, inputs) for label in cfg["comparison"]["order"]}
+
+    submissions = []
+    for sub in selected_submissions(cfg):
+        sid = sub["submission_id"]
+        record = {"submission_id": sid, "status": None, "happy": {}}
+        query, reason = prepare_query(cfg, sub, work, inputs)
+        if query is None:
+            record["status"] = reason
+            submissions.append(record)
+            log(f"{sid}: {reason}")
+            continue
+        prefixes = {}
+        for label, (tvcf, tbed) in truths.items():
+            prefix = work / "happy" / sid / f"{sid}.{label}"
+            record["happy"][label] = happy(base, tvcf, query, tbed, ref, sdf, prefix, runtime["rtg_version"], logs)
+            prefixes[label] = prefix
+            summary_csv = Path(str(prefix) + ".summary.csv")
+            if summary_csv.exists():
+                dest = out / sid / f"happy_summary.{label}.csv"
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(summary_csv, dest)
+        a, b = cfg["comparison"]["a"], cfg["comparison"]["b"]
+        try:
+            run_a = read_happy_vcf(Path(str(prefixes[a]) + ".vcf.gz"), a, cfg["assembly"])
+            run_b = read_happy_vcf(Path(str(prefixes[b]) + ".vcf.gz"), b, cfg["assembly"])
+            rows, summary = compare_runs(run_a, run_b, read_regions(truths[a][1]), read_regions(truths[b][1]))
+        except VerdictFlipError as exc:
+            record["status"] = f"FAILED_COMPARISON: {exc}"
+            submissions.append(record)
+            continue
+        record["outputs_sha256"] = write_outputs(rows, summary, out / sid)
+        events = out / sid / "events.tsv"
+        with events.open("rb") as src, gzip.open(str(events) + ".gz", "wb", compresslevel=9) as dst:
+            shutil.copyfileobj(src, dst)
+        events.unlink()
+        record["status"] = "COMPARED"
+        record["event_rows"] = len(rows)
+        record["shared_region_flip_rate"] = summary["shared_region_flip_rate"]
+        submissions.append(record)
+        shutil.rmtree(work / "happy" / sid, ignore_errors=True)
+
+    pilot = {
+        "status": STATUS_PASS,
+        "stage": cfg["stage"],
+        "statement": cfg["statement"],
+        "config_sha256": file_digest(args.config, "sha256"),
+        "selection": cfg["selection"],
+        "comparison": cfg["comparison"],
+        "runtime": runtime,
+        "inputs": inputs,
+        "submissions": submissions,
+        "github": {k: os.environ.get(k) for k in ("GITHUB_REPOSITORY", "GITHUB_SHA", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT")},
+        "started_at": started,
+        "finished_at": now(),
+        "wall_seconds": round(time.monotonic() - t_start, 1),
+    }
+    (out / "pilot_summary.json").write_text(json.dumps(pilot, indent=2, sort_keys=True) + "\n")
+    compared = sum(1 for s in submissions if s["status"] == "COMPARED")
+    log(f"compared {compared}/{len(submissions)} submissions")
+    if compared == 0:
+        print("S1_CHR20_PILOT_FAILED: no submission compared", file=sys.stderr)
+        return 1
+    print(STATUS_PASS)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
