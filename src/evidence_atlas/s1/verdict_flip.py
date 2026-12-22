@@ -38,7 +38,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Iterator
 
-TOOL_VERSION = "s1-verdict-flip/0.1.0"
+TOOL_VERSION = "s1-verdict-flip/0.2.0"
 IDENTITY_RULE = "s1-gt-allele-exact/0.1.0"
 
 SIDES = ("TRUTH", "QUERY")
@@ -93,6 +93,7 @@ OUTPUT_COLUMNS = (
     "raw_bk_b",
     "status",
     "direction",
+    "unresolved_reason",
 )
 
 
@@ -182,6 +183,7 @@ class SideCall:
     allele_key: str | None  # None -> cannot be keyed exactly (UNRESOLVED)
     raw_bd: str
     raw_bk: str
+    unresolved_reason: str = ""  # why allele_key is None; empty when keyed
 
     @property
     def verdict(self) -> str:
@@ -194,6 +196,32 @@ class RunCalls:
     path: Path
     sha256: str
     calls: list[SideCall] = field(default_factory=list)
+
+
+# Reasons a side cannot be keyed exactly (reported, never silently dropped).
+GT_NO_ALT = "GT_NO_ALT"  # genotype carries no non-reference allele (e.g. 0/0, ./.)
+GT_MULTI_ALT = "GT_MULTI_ALT"  # two distinct ALT alleles (e.g. het-alt 1/2)
+GT_BAD_INDEX = "GT_BAD_INDEX"  # ALT index missing from the record
+SPANNING_ALT = "SPANNING_ALT"  # carried ALT is '*' (spanning deletion)
+SYMBOLIC_ALT = "SYMBOLIC_ALT"  # carried ALT is symbolic, e.g. <DEL> or a breakend
+NON_ACGTN = "NON_ACGTN"  # REF or ALT has characters other than ACGTN
+
+
+def _unkeyed_reason(ref: str, alts: list[str], gt: str) -> str:
+    indices = {tok for tok in re.split(r"[/|]", gt) if tok not in (".", "0", "")}
+    if not indices:
+        return GT_NO_ALT
+    if len(indices) > 1:
+        return GT_MULTI_ALT
+    try:
+        alt = alts[int(next(iter(indices))) - 1]
+    except (ValueError, IndexError):
+        return GT_BAD_INDEX
+    if alt == "*":
+        return SPANNING_ALT
+    if alt.startswith("<") or "[" in alt or "]" in alt:
+        return SYMBOLIC_ALT
+    return NON_ACGTN
 
 
 def _side_allele_key(
@@ -264,17 +292,18 @@ def read_happy_vcf(path: Path, label: str, assembly: str = "GRCh38") -> RunCalls
             raw_bd = values.get("BD", ".")
             if raw_bd in (".", ""):
                 continue
+            gt = values.get("GT", ".")
+            key = _side_allele_key(assembly, contig, pos, ref, alts, gt)
             run.calls.append(
                 SideCall(
                     side=side,
                     contig=contig,
                     start0=start0,
                     end0=end0,
-                    allele_key=_side_allele_key(
-                        assembly, contig, pos, ref, alts, values.get("GT", ".")
-                    ),
+                    allele_key=key,
                     raw_bd=raw_bd,
                     raw_bk=values.get("BK", "."),
+                    unresolved_reason="" if key is not None else _unkeyed_reason(ref, alts, gt),
                 )
             )
 
@@ -356,6 +385,7 @@ def _row(side, key, link, call_a, call_b, region) -> dict[str, object]:
         "raw_bk_b": call_b.raw_bk if call_b else "",
         "status": status,
         "direction": f"{va}->{vb}" if status == FLIP else "",
+        "unresolved_reason": ref_call.unresolved_reason if link == UNRESOLVED else "",
     }
 
 
@@ -405,6 +435,12 @@ def summarize(rows: Iterable[dict[str, object]], run_a: RunCalls, run_b: RunCall
     (TP/FP/FN) in both runs, inside the SHARED region, per side.
     """
     rows = list(rows)
+    unresolved: Counter[tuple[str, str, str, str, str]] = Counter()
+    for r in rows:
+        if r["link_state"] == UNRESOLVED:
+            run_label = "A" if r["raw_bd_a"] else "B"
+            unresolved[(str(r["side"]), str(r["region_class"]), run_label,
+                        str(r["unresolved_reason"]), str(r["raw_bd_a"] or r["raw_bd_b"]))] += 1
     counts: Counter[tuple[str, str, str, str]] = Counter()
     directions: Counter[tuple[str, str]] = Counter()
     for r in rows:
@@ -441,6 +477,10 @@ def summarize(rows: Iterable[dict[str, object]], run_a: RunCalls, run_b: RunCall
         "counts": [
             {"side": s, "region_class": reg, "link_state": link, "status": st, "n": n}
             for (s, reg, link, st), n in sorted(counts.items())
+        ],
+        "unresolved_reasons": [
+            {"side": s, "region_class": reg, "run": run_label, "reason": reason, "raw_bd": bd, "n": n}
+            for (s, reg, run_label, reason, bd), n in sorted(unresolved.items())
         ],
         "notes": [
             "Comparator-relative observations; not biological truth or a caller ranking.",

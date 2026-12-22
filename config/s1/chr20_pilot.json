@@ -26,17 +26,23 @@
     "v4.2.1": {
       "vcf": {
         "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz",
-        "md5": null
+        "md5": null,
+        "sha256": "adb4d4a50048aa13353a06b84fcfcbca09a5d17525efaa4cea44f8822e81175c",
+        "bytes": 156252944
       },
       "tbi": {
         "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark.vcf.gz.tbi",
-        "md5": null
+        "md5": null,
+        "sha256": "23162712553413b10f88916c28bd1238deb703a7237be2910440773beea71894",
+        "bytes": 1657747
       },
       "bed": {
         "url": "https://ftp-trace.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/AshkenazimTrio/HG002_NA24385_son/NISTv4.2.1/GRCh38/HG002_GRCh38_1_22_v4.2.1_benchmark_noinconsistent.bed",
-        "md5": null
+        "md5": null,
+        "sha256": "fba9a57c36ec88e5d14ea3e259c8866c7935f4998d3ec0fa2d6c3962da5b5575",
+        "bytes": 11494021
       },
-      "pin_note": "GIAB publishes no checksum file for v4.2.1 GRCh38; observed sha256 is recorded by the run and pinned before freeze."
+      "pin_note": "GIAB publishes no checksum file for v4.2.1 GRCh38; sha256 pinned from the files observed in pilot run 51114175675 (2026-12-22)."
     },
     "v5.0q": {
       "vcf": {

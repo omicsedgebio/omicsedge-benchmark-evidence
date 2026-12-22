@@ -132,3 +132,11 @@ def test_runner_refuses_outside_github_hosted_runner(monkeypatch, tmp_path, caps
     assert mod.main(["--work-dir", str(tmp_path / "w"), "--out-dir", str(tmp_path / "o")]) == 2
     assert "REFUSED" in capsys.readouterr().err
     assert not (tmp_path / "w").exists() and not (tmp_path / "o").exists()
+
+
+def test_every_truth_and_reference_file_is_pinned():
+    cfg = _cfg()
+    specs = [cfg["reference"][k] for k in ("fasta", "fai", "gzi")]
+    specs += [t[k] for t in cfg["truths"].values() for k in ("vcf", "tbi", "bed")]
+    for spec in specs:
+        assert spec.get("md5") or len(spec.get("sha256") or "") == 64, spec["url"]
