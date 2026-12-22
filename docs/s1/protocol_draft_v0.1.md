@@ -210,3 +210,27 @@ Decided by Priyansh Pathak on Claude's recommendations, after the chr20 developm
     - the Q4 curation sample (§8.4) is drawn from train chromosomes (chr1–10) and non-held-out callsets only;
     - nobody inspects per-event rows of test chromosomes or held-out callsets before the follow-up protocol is frozen.
   - **Data kept for the follow-up.** The confirmatory run keeps full hap.py-vs-aardvark event rows (`engine_events.tsv.gz`) as well as the Q1 rows, so the follow-up needs no second genome-wide run. Query-VCF features such as QUAL, GQ and DP will be re-extracted from the pinned public VCFs.
+- **Final prior-art check (2026-12-22, before freeze).**
+  - **Source read.** I read the full text of the GIAB v5.0q preprint from its PDF: Olson et al., "The Genome In A Bottle HG002 assembly-based variant benchmark set enables comprehensive benchmarking of small and structural variants", bioRxiv 10.64898/2026.09.23.752440v1, posted 2026-10-01, 30 pages. That covers Results, Discussion, Methods, the Table 3/4 exclusions and the curation methods. The only supplement is a coverage figure (Fig. S1).
+  - **What the preprint does:**
+    - compares v4.2.1 and v5.0q by **content and coverage only** ("≈ 700 000 more variants in GRCh38 than in v4.2.1"; "1.5 % more of the autosomes");
+    - evaluates 5 small-variant callsets against **v5.0q only**, using hap.py with vcfeval;
+    - curates "70 per small variant callset" discrepancies between v5.0q and each callset ("lower confidence bound … greater than 82.7 %").
+  - **What it does not do:**
+    - re-score the same callsets against both versions;
+    - report per-call verdict changes;
+    - restrict to the shared region or decompose metric change;
+    - compare engines.
+  - **Q1 and Q5:** remain unreported as far as I can find (high confidence for this paper; medium overall, since not finding something is not proof of absence).
+  - **Q2/H3 is not novel as a phenomenon.** Engine disagreement and its causes are documented:
+    - vcfdist (Dunn & Narayanasamy, Nat Commun 2023, 10.1038/s41467-023-43876-x; Genome Biol 2024, 10.1186/s13059-024-03394-5) shows vcfeval's exact-match requirement and representation sensitivity at aggregate level;
+    - aardvark (bioRxiv 10.1101/2025.10.03.680257) gives partial basepair-level credit by design;
+    - the GIAB/GA4GH best-practices paper (Krusche et al. 2019) covers partial credit across comparators.
+
+    S1's Q2 contribution is narrower and is framed that way: per-event engine flips across about 190 public callsets, set against truth-version flips in the same unit and contexts. The papers above are cited, and no novelty claim is made for engine disagreement itself.
+  - **Interpretation caveat (from the preprint's Methods).** v5.0q regions exclude variants that hap.py fails to match when the benchmark is compared with itself ("a self-discrepancy step … All FPs and FNs from the self-comparison are excluded"; 15,177 bp in GRCh38). This may favour hap.py's consistency on v5.0q. The H3 primary pair therefore stays on v4.2.1, as §16 already fixes, and the v5.0q engine comparison is reported as sensitivity with this caveat.
+  - **H5 prior.** The preprint's ≥82.7% lower bound concerns v5.0q-vs-callset discrepancies, not v4.2.1-vs-v5.0q flips. H5 is unchanged and is cited as context only.
+  - **Training leakage.** The preprint says v5.0q drafts trained DeepVariant 1.9.0. All Truth Challenge V2 submissions date from 2020, so no S1 callset was trained on v5.0q.
+  - **Versioning.** The preprint says Q100 v1.1 assembly-error corrections "will likely be included in the next benchmark version". S1 uses the md5-pinned v5.0q files; any later release is out of scope and recorded as such.
+  - **Stratifications.** The preprint uses its own curation strata and recommends no stratification version. S1 keeps the five Atlas v1 GIAB v3.6 contexts.
+
