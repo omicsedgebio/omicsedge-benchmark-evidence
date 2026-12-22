@@ -1,0 +1,65 @@
+submission_id	team	submission_name	technology	basis
+0GOOR			UNRESOLVED	NO_METHODS_ROW
+0O7FL			UNRESOLVED	NO_METHODS_ROW
+13678	TryHard	Winnowmap-bwamem-deepvariant	UNRESOLVED	AMBIGUOUS_MAPPER
+23O09	Genomics Division at ITER	ITER (v3) - Illumina + PacBio + ONT	MULTI	SUBMISSION_NAME:ILLUMINA+ONT+PACBIO
+2OT9Q	Genetalks	Illumina-bwaalt-deepvariant(Genetalks)	ILLUMINA	SUBMISSION_NAME
+32LOW	Genetalks	Illumina-Pacbio-asmMHC v2(Genetalks)	MULTI	SUBMISSION_NAME:ILLUMINA+PACBIO
+4GKR1			UNRESOLVED	NO_METHODS_ROW
+4HL0B	Seven Bridges	Seven Bridges GRAF - Illumina	ILLUMINA	SUBMISSION_NAME
+60Z59	Roche Sequencing Solutions	RN-Illumina	ILLUMINA	SUBMISSION_NAME
+61YRJ			UNRESOLVED	NO_METHODS_ROW
+7NJ5C	UCSC	PEPPER-DeepVariant (PacBIO)	PACBIO	SUBMISSION_NAME
+7RR8Z	Genetalks	Pacbio-bwaalt-dvMHC(Genetalks)	PACBIO	SUBMISSION_NAME
+8H0ZB	Genetres	A-B-D	ILLUMINA	MAPPER_INFERRED
+9DGOR	Roche Sequencing Solutions	RN-PacBio	PACBIO	SUBMISSION_NAME
+ASJT6	Sentieon	PacBio HIFI only submission Model2	PACBIO	SUBMISSION_NAME
+B1S5A	Google	DeepTrio PacBio	PACBIO	SUBMISSION_NAME
+BARQS			UNRESOLVED	NO_METHODS_ROW
+BSODP	Google	DeepTrio Illumina	ILLUMINA	SUBMISSION_NAME
+C6JUX	TryHard	winnowmap-deepvariant	UNRESOLVED	AMBIGUOUS_MAPPER
+CN36L	UCSC	PEPPER-DeepVariant (PacBIO+ONT)	MULTI	SUBMISSION_NAME:ONT+PACBIO
+CZA1Y	Sentieon	Combination of Illumina, PacBio HIFI, and Oxford Nanopore submission Model2	MULTI	SUBMISSION_NAME:ILLUMINA+ONT+PACBIO
+EIUT6	Sentieon	PacBio HIFI only submission	PACBIO	SUBMISSION_NAME
+ES3XW	Google	DeepVariant Illumina (filtered for precision)	ILLUMINA	SUBMISSION_NAME
+FFFGB	UCSC	Margin-PEPPER-DeepVariant (PacBIO)	PACBIO	SUBMISSION_NAME
+H9OJ3	Christian Brueffer	Illumina-Novoalign-VarDict	ILLUMINA	SUBMISSION_NAME
+HB8P3			UNRESOLVED	NO_METHODS_ROW
+HF8CT	Genetalks	Pacbio-mm2dv-asmmhc(Genetalks)	PACBIO	SUBMISSION_NAME
+IA789	Roche Sequencing Solutions	RN-Illumina-PacBio-ONT	MULTI	SUBMISSION_NAME:ILLUMINA+ONT+PACBIO
+ISKOS	Jordi Morata	ISEC.HC.STR.TruthChallengeV2.JMC	ILLUMINA	MAPPER_INFERRED
+J04SL	Google	DeepVariant PacBio (filtered for precision)	PACBIO	SUBMISSION_NAME
+JBBK0	Roche Sequencing Solutions	RN-Illumina-PacBio	MULTI	SUBMISSION_NAME:ILLUMINA+PACBIO
+JIPSI			UNRESOLVED	NO_METHODS_ROW
+K33QJ	Genetres	BBD-B_-D	ILLUMINA	MAPPER_INFERRED
+K4GT3	Google	DeepVariant Hybrid PacBio-Illumina	MULTI	SUBMISSION_NAME:ILLUMINA+PACBIO
+KFA0T	Wasai Technology	Wasai Technology	ILLUMINA	MAPPER_INFERRED
+KPXT2	Google	DeepVariant PacBio	PACBIO	SUBMISSION_NAME
+KXBR8	Sentieon	Illumina short-read-data-only submission	ILLUMINA	SUBMISSION_NAME
+LR1FD			UNRESOLVED	NO_METHODS_ROW
+M9KLP	Genetalks	Ilumina-bwaalt-dvnm-gatkMHC(Genetalks)	ILLUMINA	SUBMISSION_NAME
+MECML			UNRESOLVED	NO_METHODS_ROW
+MT57N			UNRESOLVED	NO_METHODS_ROW
+NFT0L	Genomics Division at ITER	ITER (v2) - Illumina filtered	ILLUMINA	SUBMISSION_NAME
+NWQ6Y	Genetres	BBT-B-D	ILLUMINA	MAPPER_INFERRED
+PGXA4	TryHard	bwamem-deepvariant	ILLUMINA	MAPPER_INFERRED
+QUE7Q	Genomics Division at ITER	ITER (v4) - Illumina + PacBio + ONT filtered	MULTI	SUBMISSION_NAME:ILLUMINA+ONT+PACBIO
+R9CXN	Genetalks	Ilumina-bwa-dvnm(Genetalks)	ILLUMINA	SUBMISSION_NAME
+RU88N	UCSC	PEPPER-DeepVariant (ONT)	ONT	SUBMISSION_NAME
+S7K7S	Google	DeepVariant Illumina	ILLUMINA	SUBMISSION_NAME
+SEX9X	Genomics Division at ITER	ITER (v1) - Illumina	ILLUMINA	SUBMISSION_NAME
+TG5TE	Genetalks	Pacbio-bwaalt-deepvariant(Genetalks)	PACBIO	SUBMISSION_NAME
+TZMTX	Genetres	A-B_M-D	ILLUMINA	MAPPER_INFERRED
+UYMUW	Genetalks	Ilumina-bwaalt-gatk(Genetalks)	ILLUMINA	SUBMISSION_NAME
+VES2R	Genetalks	Pacbio-mm2-deepvariant(Genetalks)	PACBIO	SUBMISSION_NAME
+W607K	DRAGEN	DRAGEN Experimental Extension into Difficult Regions � Illumina reads	ILLUMINA	SUBMISSION_NAME
+W91C1	Sentieon	Combination of Illumina and PacBio HIFI submission	MULTI	SUBMISSION_NAME:ILLUMINA+PACBIO
+WGQ43	Genetalks	Pacbio-mm2SNP-bwaINDEL-asmMHC(Genetalks)	PACBIO	SUBMISSION_NAME
+WX8VK	Sentieon	Combination of Illumina, PacBio HIFI, and Oxford Nanopore submission	MULTI	SUBMISSION_NAME:ILLUMINA+ONT+PACBIO
+XC97E	UCSC	PEPPER-DeepVariant (ONT_9to6)	ONT	SUBMISSION_NAME
+XV7ZN	Wang Genomics Lab	ONT NanoCaller Clair Medaka Ensemble	ONT	SUBMISSION_NAME
+Y8QR8	Wang Genomics Lab	PacBio NanoCaller	PACBIO	SUBMISSION_NAME
+YBE9U	Sentieon	Combination of Illumina and PacBio HIFI submission Model2	MULTI	SUBMISSION_NAME:ILLUMINA+PACBIO
+YGOTK	Genetalks	Illumina-Pacbio-asmMHC v1(Genetalks)	MULTI	SUBMISSION_NAME:ILLUMINA+PACBIO
+YJN61	Canadian Center for Computational Genomics	McGill - (C3G) submission v1	PACBIO	MAPPER_INFERRED
+YUI27			UNRESOLVED	NO_METHODS_ROW
