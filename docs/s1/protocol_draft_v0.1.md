@@ -1,0 +1,173 @@
+# Pre-registration protocol: draft v0.1, NOT FROZEN
+
+**Working title:** How stable are germline small-variant benchmark verdicts? An event-level audit across truth-set versions and comparison engines, with a calibrated model of verdict fragility.
+
+**Programme:** OmicsEdge Evidence Atlas: Study S1 (working name; your decision, see §14)
+**Author:** Priyansh Pathak (OmicsEdge). No AI co-authors.
+**Status:** Draft for review, 2026-12-22. Nothing here has been run. Results don't exist yet. Once frozen, this file is hashed, and any later change goes into a dated deviations log (§13).
+**Relation to Atlas v1:** v1.0.0 (DOI 10.5281/zenodo.23085673) and the M0 lock are **not modified**. S1 is a new, separately versioned study and data release.
+
+---
+
+## 1. Background and gap (summary; see `research/evidence-atlas-assessment.md`)
+- Benchmark verdicts (TP/FP/FN) are relative to a truth-set version and a comparison engine, not absolute.
+- **Truth version:** GIAB v4.2.1 found 8× more FNs than v3.3.2 for a short-read callset (Wagner et al. 2022). NIST states v4.2.1 "is deprecated for HG002 by v5.0q" (Olson et al., bioRxiv 2026.09.23.752440).
+- **Comparison engine:** vcfdist reports that vcfeval results depend on variant representation (Nat Commun 2023). Aardvark is 99.63–99.99% concordant with hap.py in aggregate (bioRxiv 2025).
+- **Gap (medium confidence, two search passes):** all prior work reports aggregate changes. None found records which individual verdicts flip, in which genomic contexts and technologies, and whether flips can be predicted.
+
+## 2. Questions
+- **Q1 (primary).** For public HG002 callsets, what fraction of benchmark events change verdict between GIAB v4.2.1 and v5.0q **within the benchmark region both versions share**? How does that fraction vary by genomic context, variant type and sequencing technology?
+- **Q2.** With the truth set held fixed, how often does the verdict change between comparison engines (hap.py with vcfeval, vcfdist, aardvark)? Same breakdowns as Q1.
+- **Q3 (ML).** Can a model predict *which* verdicts are fragile from features available **before** benchmarking? Does it beat a context-only baseline on held-out chromosomes and held-out submissions, with calibrated probabilities and controlled abstention?
+- **Q4 (curation).** In a blinded random sample of flips, which verdict do the read evidence and the assemblies support?
+
+## 3. Pre-registered hypotheses and decision thresholds
+All thresholds are **proposed** and must be confirmed by you before freezing.
+
+| ID | Hypothesis | Test | Supported if |
+|---|---|---|---|
+| H1 | Truth-version flips concentrate in difficult contexts | Flip rate in the union of GIAB difficult strata vs `notinalldifficultregions`, per submission, then pooled | Rate ratio ≥ 5 and the 95% bootstrap CI (resampling submissions) excludes 1 |
+| H2 | Truth-version flips aren't negligible | Shared-region flip rate per submission | Median across submissions ≥ 0.1% of events, **or** ≥ 1% of events in at least one of the five frozen Atlas contexts. **If not met, report as a negative result.** |
+| H3 | Engine flips are smaller than truth-version flips | Paired per-submission comparison (Q1 vs Q2 rates, HG002) | Wilcoxon signed-rank p < 0.05 with engine rate < truth rate |
+| H4 | Fragility is predictable beyond context | Held-out AUPRC of the main model minus the context-only baseline | Difference > 0 with 95% CI excluding 0 on the final test split |
+| H5 | Newer truth is usually right | Blinded curation of sampled truth-version flips | Lower 95% bound of "v5.0q supported" > 50% among decidable cases |
+
+The primary outcome is **H2 on the shared region**. H1 and H3–H5 are secondary. No other hypothesis tests will be reported as confirmatory. Anything else is labelled exploratory.
+
+## 4. Data (all public; no raw reads processed)
+
+| Item | Source | Terms | Notes |
+|---|---|---|---|
+| Truth Challenge V2 submissions: 64 submissions × HG002/HG003/HG004 = **192 VCFs (29.7 GB)** | NIST [mds2-2336](https://data.nist.gov/pdr/lps/ark:/88434/mds2-2336) | **CC0** (checked in the README) | Verify against `vcf.md5s`. Metadata: `submission_methods.txt` (team, mapper, caller, versions). |
+| Original challenge benchmarking (hap.py `extended.csv`, GA4GH v2.0 strata) | same archive (449 files) | CC0 | Used only for reproduction checks (§8.1), not as results |
+| GIAB HG002/HG003/HG004 **v4.2.1** GRCh38 VCF + BED | GIAB FTP | public | Exact file names and SHA-256 recorded at freeze |
+| GIAB HG002 **v5.0q** GRCh38 small-variant VCF + BED | GIAB FTP (v5.0q directory) | public; **README usage instructions not yet read** | Must read the README and preprint §Methods before freezing (§14) |
+| GIAB stratifications | [usnistgov/giab-stratifications](https://github.com/usnistgov/giab-stratifications) | public | Primary: the five frozen Atlas v1 contexts (v3.6). Secondary: the full v3.6 set. |
+| GRCh38 reference | GIAB-recommended GRCh38 analysis set | public | **Verify** that submission VCF headers match it (§14) |
+
+**Eligibility:** all 64 submissions are included. A VCF is excluded only if it fails a mechanical check: unreadable, wrong reference/contigs, or md5 mismatch. Exclusions are listed with reasons. **No submission is chosen or dropped based on its performance.**
+
+**Technology label per submission** (Illumina, PacBio HiFi, ONT, multi-technology) comes from the challenge manuscript or metadata, recorded with its source. Where it's unclear it stays `UNRESOLVED`, never guessed.
+
+## 5. Benchmark configurations
+
+A **configuration** is (sample, truth version, engine, engine version, parameters). Each configuration × submission is one Atlas **BENCHMARK_RUN**.
+
+| Axis | Levels | Samples |
+|---|---|---|
+| Truth version (Q1) | v4.2.1, v5.0q | HG002 only (v5.0q is HG002-only) |
+| Engine (Q2) | hap.py 0.3.15 + RTG vcfeval 3.12.1 (Atlas v1 versions); vcfdist (version pinned at freeze); aardvark (version pinned at freeze) | HG002 (both truths), HG003/HG004 (v4.2.1) |
+
+That's 64 submissions × [HG002: 2 truths × 3 engines + HG003/HG004: 1 truth × 3 engines × 2] = **768 benchmark runs**, split by chromosome for compute.
+
+- Engine parameters follow each tool's documented recommended usage. vcfdist needs phased input. Unphased submissions are run with documented vcfdist settings, or recorded as `NOT_EVALUATED` for vcfdist, never silently dropped.
+- Containers and binaries are pinned by digest.
+
+## 6. Definitions
+
+- **Region classes (per position):** `SHARED` (inside both the v4.2.1 and v5.0q benchmark BEDs), `V5_ONLY`, `V4_ONLY`, `OUTSIDE`. **Only `SHARED` counts toward truth-version flip rates.** Changes caused by benchmark-region expansion are reported separately as *scope change*, never as a flip.
+- **Event:** one call or truth record as classified in one BENCHMARK_RUN. This is the Atlas v1 run-scoped event concept.
+- **Verdict vocabulary:**
+  - Core: `TP`, `FP`, `FN`.
+  - Engine-specific outcomes (e.g. genotype mismatch, partial credit, vcfdist distance-based states) are stored **raw**, then mapped to the core vocabulary by an explicit, frozen mapping table.
+  - Unmappable outcomes become `UNMAPPED`, never coerced.
+- **Cross-run event linking:** uses Atlas exact normalized allele identity (assembly, contig, normalized start/end, REF, ALT). Query-side calls link by the submission's own allele. Truth-side records link across truth versions only by exact identity. Anything else is `UNRESOLVED` (representation equivalence isn't inferred; same rule as Atlas v1).
+- **Flip:** a linked event whose core verdict differs between two configurations that differ in exactly one axis. Flip direction is recorded (e.g. `FP→TP`).
+- **Flip rate:** flips ÷ linked events in the comparison, per submission. Unresolved and unmapped events are reported separately in every table.
+
+## 7. Development vs confirmatory data (prevents tuning on results)
+- **Development chromosome: chr20** (the same chromosome as Atlas v1 Phase 1). The pipeline, mappings and feature code are built and debugged on chr20 only, using **four** submissions picked by a seeded random draw. These results are labelled *development* and excluded from confirmatory tables.
+- **Freeze:** after the chr20 pilot, the protocol, code commit, container digests and mapping tables are hashed and frozen **before** any non-chr20 output is produced.
+- **Confirmatory analysis:** chr1–22 excluding chr20, all eligible submissions.
+
+## 8. Analysis plan
+
+### 8.1 Reproduction check (gate)
+For HG002 with v4.2.1 and hap.py, recompute aggregate SNP/INDEL precision and recall and compare with the challenge's own `extended.csv`. Note that the challenge used v4.1 truth and v2.0 strata, so values aren't expected to match exactly. **Gate:** a documented difference explained by the truth and strata versions. An unexplained difference > 0.5 percentage points in recall or precision means stopping to investigate.
+
+### 8.2 Q1/Q2 descriptive analysis
+- Flip rates per submission, with bootstrap CIs (resampling submissions).
+- Broken down by: five frozen contexts (plus secondary full strata), variant type (SNV, insertion, deletion, complex), indel length bins, technology, caller family and flip direction.
+- Tests for H1–H3 as in §3.
+- Scope-change tables reported separately.
+
+### 8.3 Q3 verdict-fragility model
+- **Unit:** a query-side or truth-side event in the `SHARED` region that is linked across both truth versions (HG002).
+- **Label:** `fragile = 1` if its core verdict differs between v4.2.1 and v5.0q under hap.py. Secondary label: differs across any engine.
+- **Features:** pre-benchmark only. **No truth-derived feature, and no engine output.**
+  - variant type and length; REF/ALT composition;
+  - reference-derived local context (homopolymer and tandem-repeat length, GC, distance to nearest repeat);
+  - GIAB stratification membership;
+  - call density and distance to the nearest other call;
+  - submission technology and caller family;
+  - QUAL, GT, GQ, DP where present, with an explicit missingness indicator, because they vary across callers.
+- **Splits:**
+  - training on chr1–10, validation on chr11–16, **final test on chr17, 18, 19, 21, 22**, touched once;
+  - additionally, **13 of 64 submissions** (about 20%, seeded random) are held out from training and validation entirely;
+  - the test reports both unseen chromosomes and unseen submissions.
+- **Models:**
+  - (a) context-only baseline: logistic regression on stratification flags;
+  - (b) logistic regression on all features;
+  - (c) gradient-boosted trees (scikit-learn HistGradientBoosting).
+  - Hyperparameters are tuned on validation only.
+- **Calibration and abstention:** isotonic calibration on validation. Split-conformal selective classification on validation, with a target error α = 0.10 for the "fragile / not fragile" decision. Reported as coverage vs risk.
+- **Metrics (test):** AUPRC (primary for H4), AUROC, Brier score, expected calibration error, and abstention rate at α. Bootstrap CIs resample genomic blocks of 1 Mb to respect local correlation.
+- **Negative result accepted:** if H4 fails, report it as is. No feature or model search after the test split has been opened.
+
+### 8.4 Q4 blinded curation
+- **Sample:** 200 truth-version flips (seeded random, stratified by the five contexts × flip direction).
+- **Evidence:** reviewed in a browser, using public GIAB HG002 alignments (Illumina, HiFi, ONT) and the T2T-HG002 Q100 assembly. Remote streaming only (igv.js); nothing is downloaded or processed locally.
+- **Blinding:** the curator doesn't see which truth version made which call.
+- **Labels:** supports call A / supports call B / unsure. Wilson CIs. Unsure cases are reported, not dropped.
+
+## 9. Compute, storage and cost
+- **Where:** GitHub Actions standard hosted Linux runners in a public repo. `workflow_dispatch` only; no cron. **Nothing runs on the Mac.**
+- **Job unit:** (submission, sample, chromosome group, configuration). Each job has caps on time, input size and output size.
+- **Storage:**
+  - Per-run event tables are Parquet.
+  - Stable events (same verdict in all configurations) are kept as **counts per stratum**, not rows.
+  - All non-stable events are kept as rows.
+  - Run artifacts last 14 days. Durable outputs go to a Zenodo release at the end, and to a storage location you choose for the intermediates (decision §14).
+- **Pilot first:** chr20 × 4 submissions × all configurations. Record wall time and output size, then extrapolate before scaling. **Go/no-go:** projected total runner time and storage must fit the free tier, with a 2× margin.
+- **Budget:** target **$0**. Proposed ceiling for this study: **CAD $20** (only if a paid storage bucket is needed). Your approval is needed before any spend.
+
+## 10. Stop / re-scope rules
+- The v5.0q README or terms restrict this use: stop, and re-scope to the engine axis only.
+- The pilot projects beyond free-tier limits: reduce to a fixed random subset of submissions (seeded, decided before seeing results) or a fixed chromosome set.
+- An event-level truth-version flip analysis is found already published (for example by the GIAB team): pause, reassess novelty, and consider contacting the authors about collaborating.
+- The reproduction gate fails without an explanation: stop and investigate before continuing.
+
+## 11. Outputs and publishing order
+1. bioRxiv preprint (Methods + Results + this protocol as a supplement, with its frozen hash).
+2. **Atlas S1 data release:** new Zenodo DOI, separate from v1; data CC0 or CC-BY (decision §14); code MIT.
+3. Journal submission (candidates: *Bioinformatics*, *NAR Genomics and Bioinformatics*, *Genome Biology*; your choice).
+4. Website: Evidence Atlas page update and an Explorer "verdict stability" view, via `/website-update`.
+5. LinkedIn, after the preprint is live.
+
+## 12. Integrity, COI and disclosure
+- Public data only. **No GSC/BC Cancer/PHSA data, code, workflows or know-how.**
+- Work is done outside PHSA hours on personal equipment.
+- **Disclose OmicsEdge to PHSA before posting the preprint** (research/conflict-of-interest-check.md).
+- No clinical claims. Verdicts are comparator-relative observations, not truth about patients or callers. No caller or technology ranking or "best tool" claims; the same rule as Atlas v1.
+- AI assistance is disclosed if the journal or bioRxiv policy requires it. No AI authorship.
+
+## 13. Deviations log (after freeze)
+| Date | Section | Change | Reason | Before or after seeing confirmatory results? |
+|---|---|---|---|---|
+
+## 14. Decisions needed from you before freezing
+1. Study name and home: "Atlas Study S1" inside `omicsedge-benchmark-evidence` (branch from a fresh `origin/main`), or a new repo?
+2. Roadmap: approve pausing M1B–M6 (versioned amendment note; M0 files untouched).
+3. Confirm the thresholds in §3 (0.1% / 1% / 5× / 50%), or set your own.
+4. Data licence for the S1 release: CC0 (matches the source) or CC-BY-4.0.
+5. Storage for intermediates: Zenodo only, GitHub Releases, or a small paid bucket (≤ CAD $20).
+6. Curation: are you the curator, and is a second independent curator available (stronger result)?
+7. PHSA disclosure timing.
+
+## 15. Verification steps still open (I do these before freezing)
+- Read the v5.0q README and preprint Methods: file names, GRCh38 availability, exclusions, recommended stratification version.
+- Confirm the submission VCFs' reference and contigs from headers, by reading the headers remotely, not downloading full files.
+- Get the per-submission technology labels from the challenge manuscript.
+- Confirm vcfdist and aardvark versions, licences, and vcfdist's phasing requirement.
+- Confirm current GitHub Actions free-tier limits for public repos.
+- Re-run the prior-art search right before freezing.

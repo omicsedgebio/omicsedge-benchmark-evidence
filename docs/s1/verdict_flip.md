@@ -1,0 +1,35 @@
+# S1 verdict-flip tool
+
+Status: **in development**. Part of Evidence Atlas Study S1 (protocol `docs/s1/protocol_draft_v0.1.md`, draft, not frozen). There are no S1 results yet. Atlas v1.0.0 and the M0 lock are unchanged.
+
+## What it does
+It compares two hap.py benchmark runs of the **same query callset** under two configurations, A and B (e.g. GIAB v4.2.1 vs v5.0q truth). For every TRUTH-side and QUERY-side allele it reports the verdict in A, the verdict in B, a region class, and whether the verdict changed.
+
+## Rules
+| Rule | Why |
+|---|---|
+| Decisions are kept raw and mapped with the Atlas v1 vocabulary (TP/FP/FN/N/UNK/IGN, else OTHER) | Same semantics as v1; nothing coerced |
+| Only TP/FP/FN changes are a `FLIP`. A change involving N/UNK/IGN/OTHER is an `ASSESSMENT_CHANGE`. | Benchmark-region expansion must not be counted as a verdict flip |
+| Linking across runs uses the exact allele key `assembly\|contig\|POS\|REF\|ALT`, taking the ALT from the side's own genotype | hap.py merges truth and query alleles into one record. The GT says which allele a side carries. |
+| GT with more than one distinct ALT, or symbolic or non-ACGTN alleles, gives `UNRESOLVED` | No representation equivalence is inferred (same as v1) |
+| The same allele twice in one run gives `DUPLICATE`, which is not linked | Fail closed |
+| Truth-side alleles present in only one run are `ONLY_A`/`ONLY_B`, which means the truth set changed, not a flip | Separates truth-set change from verdict change |
+| Region class (`SHARED`, `A_ONLY_REGION`, `B_ONLY_REGION`, `BORDER`, `OUTSIDE`) uses each run's benchmark BED, 0-based half-open | Flip rates are reported for `SHARED` only |
+| Outputs are sorted and byte-deterministic. `summary.json` records input SHA-256 and file names, never local paths. | Reproducibility and provenance |
+
+**Flip-rate denominator:** `LINKED` events in `SHARED` whose verdicts are TP/FP/FN in both runs, counted per side.
+
+## Usage
+```bash
+python scripts/s1/verdict_flip.py \
+  --a A.vcf.gz --a-label v4.2.1 --a-regions A.bed \
+  --b B.vcf.gz --b-label v5.0q  --b-regions B.bed \
+  --out-dir OUT
+```
+Outputs: `OUT/events.tsv` (one row per side × allele) and `OUT/summary.json` (counts, SHARED flip rates, flip directions, input hashes).
+
+**Real data runs only in approved cloud runners (GitHub Actions), never on the Mac.** Unit tests use tiny synthetic fixtures: `python -m pytest tests/s1`.
+
+## Not yet supported (planned)
+- vcfdist and aardvark output adapters (engine axis, protocol Q2). Each needs its output format verified first.
+- Parquet output and stratification (genomic-context) annotation of rows.
