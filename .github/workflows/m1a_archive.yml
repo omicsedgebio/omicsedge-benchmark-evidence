@@ -1,0 +1,133 @@
+name: M1A pilot archive
+
+# Turns one finished M1A catalog run into a durable GitHub pre-release:
+# the exact artifact zip GitHub stored, a provenance record and SHA256SUMS.
+# Actions artifacts expire after 14 days; a release asset does not.
+# The tag is archive/m1a-pilot-<run id>, never v<version>: this is a
+# pipeline archive, not an Evidence Atlas registry release.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "ID of the successful M1A bounded catalog discovery run"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  archive:
+    name: Archive M1A pilot artifact
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch source run and artifact metadata
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "source_run_id must be numeric"; exit 1; }
+          mkdir -p work archive/extract
+          gh api "repos/$REPO/actions/runs/$SOURCE_RUN_ID" > work/run.json
+          gh api "repos/$REPO/actions/runs/$SOURCE_RUN_ID/artifacts" > work/artifacts.json
+          jq '[.artifacts[] | select(.name | startswith("m1a-canonical-catalog-pilot-"))]' work/artifacts.json > work/matches.json
+          test "$(jq length work/matches.json)" -eq 1 || { echo "expected exactly one M1A artifact"; exit 1; }
+          jq '.[0]' work/matches.json > work/artifact.json
+          HEAD_SHA="$(jq -r .head_sha work/run.json)"
+          echo "HEAD_SHA=$HEAD_SHA" >> "$GITHUB_ENV"
+          echo "ARTIFACT_ID=$(jq -r .id work/artifact.json)" >> "$GITHUB_ENV"
+          echo "ARTIFACT_NAME=$(jq -r .name work/artifact.json)" >> "$GITHUB_ENV"
+          echo "TAG=archive/m1a-pilot-$SOURCE_RUN_ID" >> "$GITHUB_ENV"
+          gh api "repos/$REPO/contents/.github/workflows/m1a_catalog_discovery.yml?ref=$HEAD_SHA" --jq .sha > work/workflow_blob_sha.txt
+
+      - name: Refuse to overwrite an existing archive
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "$TAG already exists; archives are never replaced"; exit 1
+          fi
+
+      - name: Download the exact artifact zip
+        run: |
+          set -euo pipefail
+          gh api "repos/$REPO/actions/artifacts/$ARTIFACT_ID/zip" > "archive/$ARTIFACT_NAME.zip"
+          unzip -q "archive/$ARTIFACT_NAME.zip" -d archive/extract
+
+      - name: Check run and artifact, build provenance
+        run: |
+          python scripts/atlas/m1a_archive_provenance.py \
+            --run-json work/run.json \
+            --artifact-json work/artifact.json \
+            --zip "archive/$ARTIFACT_NAME.zip" \
+            --extract-dir archive/extract \
+            --workflow-blob-sha "$(cat work/workflow_blob_sha.txt)" \
+            --repository "$REPO" \
+            --archive-run-id "$GITHUB_RUN_ID" \
+            --out archive/provenance.json
+
+      - name: Write checksums and release notes
+        run: |
+          set -euo pipefail
+          cd archive
+          sha256sum "$ARTIFACT_NAME.zip" provenance.json > SHA256SUMS
+          cat SHA256SUMS
+          {
+            echo "Archive of M1A bounded catalog pilot run $SOURCE_RUN_ID (commit $HEAD_SHA)."
+            echo
+            echo "**Metadata only.** This is a catalog-pipeline archive: it is not Evidence Atlas evidence and not a registry release. No sequencing payloads are included."
+            echo
+            echo "- \`$ARTIFACT_NAME.zip\`: the artifact exactly as GitHub stored it (sha256 checked against GitHub's upload digest)"
+            echo "- \`provenance.json\`: source run, commit, workflow blob, artifact digest and per-file sha256"
+            echo "- \`SHA256SUMS\`: checksums of the two files above"
+          } > ../work/notes.md
+
+      - name: Create pre-release
+        run: |
+          gh release create "$TAG" \
+            --repo "$REPO" \
+            --target "$HEAD_SHA" \
+            --prerelease \
+            --latest=false \
+            --title "M1A pilot archive, run $SOURCE_RUN_ID (metadata only)" \
+            --notes-file work/notes.md \
+            "archive/$ARTIFACT_NAME.zip" archive/provenance.json archive/SHA256SUMS
+
+      - name: Verify the published assets
+        run: |
+          set -euo pipefail
+          mkdir verify
+          gh release download "$TAG" --repo "$REPO" --dir verify
+          cd verify
+          sha256sum -c SHA256SUMS
+          echo "M1A_ARCHIVE_VERIFIED $TAG"
+
+      - name: Write job summary
+        run: |
+          {
+            echo "# M1A pilot archive"
+            echo
+            echo "| Field | Value |"
+            echo "|---|---|"
+            echo "| Release tag | \`$TAG\` |"
+            echo "| Source run | $SOURCE_RUN_ID |"
+            echo "| Commit | \`$HEAD_SHA\` |"
+            echo "| Artifact | \`$ARTIFACT_NAME\` |"
+            echo
+            echo '```'
+            cat archive/SHA256SUMS
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
