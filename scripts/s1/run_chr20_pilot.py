@@ -328,6 +328,13 @@ def compare_engines(cfg, exe, sid, truths, query, ref, work, out, logs, happy_ru
             "unresolved_reasons": summ["unresolved_reasons"],
             "contexts": context_flip_rates(rows, contexts)["rates"],
         }
+    # H3 compares engine flips with truth-version flips in the same allele-level unit.
+    (hp_a, exp_a), (hp_b, exp_b) = to_allele_level(happy_runs[a]), to_allele_level(happy_runs[b])
+    rows, summ = compare_runs(hp_a, hp_b, read_regions(truths[a][1]), read_regions(truths[b][1]))
+    result["happy_truth_version_allele_level"] = {
+        "flip_rate": summ["shared_region_flip_rate"],
+        "breakdown": engine_flip_breakdown(rows, exp_a | exp_b),
+    }
     rows, summ = compare_runs(av_runs[a], av_runs[b], read_regions(truths[a][1]), read_regions(truths[b][1]))
     result["aardvark_truth_version"] = {
         "flip_rate": summ["shared_region_flip_rate"],
