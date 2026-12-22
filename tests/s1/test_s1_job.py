@@ -1,0 +1,75 @@
+"""Offline tests for the genome-wide job runner's own helpers."""
+
+from __future__ import annotations
+
+import gzip
+import importlib.util
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load():
+    sys.path.insert(0, str(ROOT / "scripts" / "s1"))
+    spec = importlib.util.spec_from_file_location("run_s1_job", ROOT / "scripts" / "s1" / "run_s1_job.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_refuses_off_runner(monkeypatch, tmp_path):
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    job = load()
+    rc = job.main(["--mode", "dry-run", "--sample", "HG002", "--submission", "K33QJ",
+                   "--work-dir", str(tmp_path / "w"), "--out-dir", str(tmp_path / "o")])
+    assert rc == 2 and not (tmp_path / "o").exists()
+
+
+def test_split_bed_one_pass(tmp_path):
+    job = load()
+    src = tmp_path / "a.bed.gz"
+    with gzip.open(src, "wt") as h:
+        h.write("chr1\t0\t10\nchr2\t5\t9\nchr20\t1\t2\nchr1\t20\t30\n")
+    parts = job.split_bed(src, tmp_path / "s", ["chr1", "chr20"], gz=True)
+    assert parts["chr1"].read_text() == "chr1\t0\t10\nchr1\t20\t30\n"
+    assert parts["chr20"].read_text() == "chr20\t1\t2\n"
+    assert not (tmp_path / "s" / "chr2.bed").exists()
+
+
+def test_row_sink_writes_header_and_extra_column(tmp_path):
+    job = load()
+    sink = job.RowSink(tmp_path / "f.tsv.gz", extra=("comparison",))
+    row = {c: c.upper() for c in job.OUTPUT_COLUMNS}
+    sink.write([row, row], comparison="engine:v4.2.1")
+    sink.close()
+    lines = gzip.open(tmp_path / "f.tsv.gz", "rt").read().splitlines()
+    assert lines[0].split("\t")[:2] == ["comparison", "side"]
+    assert len(lines) == 3 and lines[1].startswith("engine:v4.2.1\tSIDE") and sink.n == 2
+
+
+def load_freeze():
+    spec = importlib.util.spec_from_file_location("fz", ROOT / "scripts" / "s1" / "freeze_s1_protocol.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_s1_protocol_is_not_frozen_yet():
+    fz = load_freeze()
+    assert fz.check() == [f"{fz.LOCK} does not exist: the S1 protocol is not frozen"]
+    assert fz.main(["--write", "--approved-by", "x", "--date", "2026-12-22"]) == 2
+
+
+def test_lock_detects_change_and_addition(tmp_path):
+    fz = load_freeze()
+    (tmp_path / "docs/s1").mkdir(parents=True)
+    (tmp_path / "scripts/s1").mkdir(parents=True)
+    (tmp_path / "docs/s1/protocol.md").write_text("v1\n")
+    (tmp_path / "scripts/s1/a.py").write_text("x = 1\n")
+    (tmp_path / fz.LOCK).write_text(fz.render(tmp_path, "owner", "2026-12-22"))
+    assert fz.check(tmp_path) == []
+    (tmp_path / "docs/s1/protocol.md").write_text("v2\n")
+    (tmp_path / "scripts/s1/b.py").write_text("y = 2\n")
+    assert fz.check(tmp_path) == ["scripts/s1/b.py: added after the freeze",
+                                  "docs/s1/protocol.md: changed after the freeze"]

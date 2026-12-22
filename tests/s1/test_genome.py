@@ -1,0 +1,69 @@
+"""Offline tests for the genome-wide S1 config and job plan."""
+
+from __future__ import annotations
+
+import copy
+import csv
+import json
+from pathlib import Path
+
+import pytest
+
+from evidence_atlas.s1 import genome as gn
+
+ROOT = Path(__file__).resolve().parents[2]
+CFG = json.loads((ROOT / "config" / "s1" / "genome.json").read_text())
+
+
+def test_config_is_reproducible_from_snapshot():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("bgc", ROOT / "scripts" / "s1" / "build_genome_config.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    rebuilt = mod.build(mod.read_snapshot(), json.loads((ROOT / "config/s1/chr20_pilot.json").read_text()))
+    assert rebuilt == CFG
+
+
+def test_hg002_matches_pilot_pins_and_snapshot_has_all_files():
+    pilot = {s["submission_id"]: s for s in json.loads((ROOT / "config/s1/chr20_pilot.json").read_text())["submissions"]}
+    for s in CFG["samples"]["HG002"]["submissions"]:
+        assert s == pilot[s["submission_id"]]
+    with (ROOT / "data/s1/source/nist_submission_files.tsv").open() as h:
+        rows = list(csv.DictReader(h, delimiter="\t"))
+    assert len(rows) == 192 and all(len(r["sha256"]) == 64 for r in rows)
+
+
+def test_dry_run_plan_is_chr20_only_three_jobs():
+    jobs = gn.plan_jobs(CFG, "dry-run")
+    assert [j["sample"] for j in jobs] == ["HG002", "HG003", "HG004"]
+    assert gn.job_contigs(CFG, "dry-run") == ["chr20"]
+
+
+def test_confirmatory_excludes_chr20_and_is_refused_before_freeze():
+    assert "chr20" not in CFG["contigs"] and len(CFG["contigs"]) == 21
+    with pytest.raises(gn.GenomeConfigError, match="frozen"):
+        gn.plan_jobs(CFG, "confirmatory")
+
+
+def test_confirmatory_needs_every_pin():
+    cfg = copy.deepcopy(CFG)
+    cfg["stage"] = "frozen"
+    with pytest.raises(gn.GenomeConfigError, match="HG003.truths.v4.2.1.vcf"):
+        gn.plan_jobs(cfg, "confirmatory")
+    for sample in ("HG003", "HG004"):
+        for part in ("vcf", "tbi", "bed"):
+            cfg["samples"][sample]["truths"]["v4.2.1"][part]["sha256"] = "a" * 64
+    jobs = gn.plan_jobs(cfg, "confirmatory")
+    assert len(jobs) == 190
+
+
+def test_rules_reject_chr20_in_confirmatory_and_duplicate_ids():
+    cfg = copy.deepcopy(CFG)
+    cfg["contigs"].append("chr20")
+    with pytest.raises(gn.GenomeConfigError, match="development chromosome"):
+        gn.validate_genome_config(cfg, "dry-run")
+    cfg = copy.deepcopy(CFG)
+    cfg["samples"]["HG002"]["submissions"].append({"submission_id": "ES3XW", "sha256": "b" * 64})
+    with pytest.raises(gn.GenomeConfigError):
+        gn.validate_genome_config(cfg, "dry-run")

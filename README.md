@@ -706,6 +706,12 @@ Current state:
   precisionFDA Truth Challenge V2 HG002 callsets. Its figures are
   development checks of the pipeline, not study results
   ([`docs/s1/chr20_pilot_results.md`](docs/s1/chr20_pilot_results.md)).
+- **Genome-wide run.** A matrix workflow is built, with one job per (sample, submission) and one
+  chromosome at a time
+  ([`docs/s1/genome_run.md`](docs/s1/genome_run.md)). Its confirmatory mode is refused by the
+  code until the protocol is frozen and every input is pinned
+  (`python scripts/s1/freeze_s1_protocol.py --check`). Only the chr20 dry run is allowed
+  before then.
 - **Protocol.** The draft is at
   [`docs/s1/protocol_draft_v0.1.md`](docs/s1/protocol_draft_v0.1.md). It will
   be frozen and tagged before the genome-wide confirmatory run. Its decision
