@@ -6,11 +6,24 @@ This log records what happened during the confirmatory run. Only job statuses, j
 |---|---|
 | Workflow | `s1_genome.yml`, mode `confirmatory` |
 | Run | 51208237089 |
-| Commit | `s1-protocol-v1.0.3` (main) |
+| Commit | `2928395` on main. Its locked files are identical to tag `s1-protocol-v1.0.3` (`8412bce`); the only difference is the unlocked `docs/s1/results/analysis_methods.md`. The plan job verified `S1_PROTOCOL_FROZEN`. |
 | Started | 2026-12-23 00:27 UTC |
-| Finished (attempt 1) | 2026-12-23 09:36 UTC |
+| Attempt 4 finished | 2026-12-23 09:36 UTC |
 | Jobs | 191: the plan job plus 190 comparison jobs (HG002 62, HG003 64, HG004 64) |
-| Attempt 1 result | 190 succeeded, 1 failed (HG002 W91C1) |
+| Result after attempt 4 | 189 comparison jobs succeeded, 1 failed (HG002 W91C1) |
+
+## Attempts
+
+All attempts ran on the same commit, in the same run, so they share the run id and config. The owner cancelled three attempts to free GitHub Actions runners for unrelated work. None of those cancels was caused by an S1 problem. Each re-run (`gh run rerun 51208237089 --failed`) repeated only the jobs that had not yet succeeded. Jobs that had succeeded were kept unchanged.
+
+| Attempt | Window (UTC) | Outcome |
+|---|---|---|
+| 1 | 00:27 – 01:23 | Cancelled by the owner. The plan job and 4 HG002 comparison jobs (2OT9Q, 8H0ZB, 13678, 7NJ5C) had succeeded and were kept. |
+| 2 | 03:00 – 03:25 | Cancelled by the owner. No comparison job finished. |
+| 3 | 03:35 – 03:43 | Cancelled by the owner. No comparison job finished. |
+| 4 | 03:49 – 09:36 | Completed. 185 comparison jobs succeeded and 1 failed (HG002 W91C1, see below). |
+
+Artifacts are selected by name, newest first, in both the archive workflow and the analysis workflow. A job that a cancel stopped part-way therefore never supplies the artifact used: the later successful attempt does.
 
 Earlier confirmatory attempts were cancelled, and none of their outputs are used. The reasons are in protocol §13: D4, D7 and D10.
 
@@ -18,9 +31,9 @@ Earlier confirmatory attempts were cancelled, and none of their outputs are used
 
 - **What happened.** The job failed after 77 seconds, before any comparison started. `docker pull` of the hap.py image, which is pinned by digest (`quay.io/biocontainers/hap.py@sha256:d63b963a…`), stopped early with `short read: expected 227912625 bytes but got 37748736: unexpected EOF`.
 - **Cause.** A transient download failure from the container registry. It has nothing to do with the submission, the truth sets or the code.
-- **Fix.** None needed in the code. The job is re-run on the same commit and in the same run (`gh run rerun 51208237089 --failed`), so it keeps the same run id, commit and config.
+- **Fix.** None needed in the code. The job is re-run on the same commit and in the same run (`gh run rerun 51208237089 --failed`, attempt 5), so it keeps the same run id, commit and config.
 - **Why only this job is re-run (D8 condition).** The trigger, a failed image pull, is absent from every job that passed: a job cannot run a comparison without completing the pull. Docker checks the image against the pinned digest, so every job used identical engine bytes.
-- **Stop rule (§10).** 1 of 190 jobs failed mechanically (0.5%), below the 10% limit.
+- **Stop rule (§10).** 1 of 190 jobs failed mechanically (0.5%), below the 10% limit. Owner cancels are not mechanical failures.
 
 ## Chromosome exclusions (handled under D9(c))
 
