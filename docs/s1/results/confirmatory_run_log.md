@@ -9,8 +9,10 @@ This log records what happened during the confirmatory run. Only job statuses, j
 | Commit | `2928395` on main. Its locked files are identical to tag `s1-protocol-v1.0.3` (`8412bce`); the only difference is the unlocked `docs/s1/results/analysis_methods.md`. The plan job verified `S1_PROTOCOL_FROZEN`. |
 | Started | 2026-12-23 00:27 UTC |
 | Attempt 4 finished | 2026-12-23 09:36 UTC |
+| Run finished (attempt 5) | 2026-12-23 17:22 UTC, conclusion `success` |
 | Jobs | 191: the plan job plus 190 comparison jobs (HG002 62, HG003 64, HG004 64) |
 | Result after attempt 4 | 189 comparison jobs succeeded, 1 failed (HG002 W91C1) |
+| Final result | All 190 comparison jobs succeeded. The artifacts used are the newest for each of 190 names: 26.0 GB, each over 50 MB. The run also holds 22 older artifacts from cancelled or failed attempts, which are not used. |
 
 ## Attempts
 
@@ -22,6 +24,7 @@ All attempts ran on the same commit, in the same run, so they share the run id a
 | 2 | 03:00 – 03:25 | Cancelled by the owner. No comparison job finished. |
 | 3 | 03:35 – 03:43 | Cancelled by the owner. No comparison job finished. |
 | 4 | 03:49 – 09:36 | Completed. 185 comparison jobs succeeded and 1 failed (HG002 W91C1, see below). |
+| 5 | 16:21 – 17:22 | Re-ran HG002 W91C1 only, under D8. It succeeded (`S1_JOB_PASS`), with all 21 chromosomes compared and no exclusions. |
 
 Artifacts are selected by name, newest first, in both the archive workflow and the analysis workflow. A job that a cancel stopped part-way therefore never supplies the artifact used: the later successful attempt does.
 
