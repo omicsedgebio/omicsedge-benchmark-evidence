@@ -712,7 +712,9 @@ Current state:
   code until the protocol is frozen and every input is pinned
   (`python scripts/s1/freeze_s1_protocol.py --check`). The confirmatory run (190 jobs,
   chromosomes 1–22 without chr20) runs only from the frozen protocol; earlier attempts
-  stopped on mechanical problems are cancelled and unused (deviations D4, D7, D10).
+  stopped on mechanical problems are cancelled and unused (deviations D4, D7, D10). Run
+  51208237089 is the confirmatory run; its failures and exclusions are recorded in
+  [`docs/s1/results/confirmatory_run_log.md`](docs/s1/results/confirmatory_run_log.md).
 - **Analysis code.** Written after the freeze and before any confirmatory result was seen,
   outside the locked paths (`src/evidence_atlas/s1_analysis/`,
   `scripts/s1_analysis/run_analysis.py`). It implements the frozen definitions in
